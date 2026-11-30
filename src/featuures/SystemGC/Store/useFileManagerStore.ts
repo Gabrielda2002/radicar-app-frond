@@ -1,8 +1,10 @@
 import { create } from "zustand";
-import { FolderContents } from "../Types/IFileManager";
+import { FolderContents, IGlobalSearchResults, ISearchBreadcrumbItem, SearchSection } from "../Types/IFileManager";
 import { api, createFolder, deleteItem, downloadFile, getFolderContent, renameItems, updateFolderIcon as updateFolderIconRequest, uploadFile } from "@/utils/api-config";
 import { toast } from "react-toastify";
+import { searchSgcItems } from "../Services/systemGC.service";
 
+let latestSearchRequest = 0;
 
 interface FileManagerState {
     currentFolderId: string | null;
@@ -16,6 +18,9 @@ interface FileManagerState {
     modalContents: FolderContents | null;
     modalLoading: boolean;
     modalError: string | null;
+    searchResults: IGlobalSearchResults | null;
+    isSearching: boolean;
+    searchError: string | null;
     setSection: (section: string) => void;
     fetchContents: (folderId?: string) => Promise<void>;
     fetchModalContents: (section: string, folderId?: string) => Promise<void>;
@@ -29,6 +34,13 @@ interface FileManagerState {
     updateFolderIcon: (id: string, icon: string | null, onSuccess?: () => void) => Promise<void>;
     moveItem: (itemId: number, newParentId: string, type: "carpetas" | "archivos", targetSection: string, onSuccess?: () => void) => Promise<void>;
     downloadFolderAsZip: (folderId: number, folderName?: string) => Promise<void>;
+    searchGlobal: (query: string, signal?: AbortSignal) => Promise<void>;
+    clearSearch: () => void;
+    navigateToSearchTarget: (
+        section: SearchSection,
+        breadcrumb: ISearchBreadcrumbItem[],
+        targetFolder: { id: string | number; name: string } | null
+    ) => void;
 }
 
 const useFileManagerStore = create<FileManagerState>((set, get) => ({
@@ -43,14 +55,21 @@ const useFileManagerStore = create<FileManagerState>((set, get) => ({
     modalContents: null,
     modalLoading: false,
     modalError: null,
+    searchResults: null,
+    isSearching: false,
+    searchError: null,
 
     setSection: (newSection: string) => {
+        latestSearchRequest += 1;
         set({ 
             section: newSection,
             currentFolderId: null,
             path: [{ id: "", name: "Inicio" }],
             contents: null,
             error: null,
+            searchResults: null,
+            isSearching: false,
+            searchError: null,
         });
         get().fetchContents();
     },
@@ -273,7 +292,68 @@ const useFileManagerStore = create<FileManagerState>((set, get) => ({
         } finally {
             set({ isDownloading: false });
         }
-    }
+    },
+
+    searchGlobal: async (query: string, signal?: AbortSignal) => {
+        const normalizedQuery = query.trim();
+        if (normalizedQuery.length < 2) {
+            get().clearSearch();
+            return;
+        }
+
+        const requestId = ++latestSearchRequest;
+        set({ isSearching: true, searchError: null, searchResults: null });
+
+        try {
+            const searchResults = await searchSgcItems(normalizedQuery, signal);
+            if (requestId === latestSearchRequest && !signal?.aborted) {
+                set({ searchResults, searchError: null });
+            }
+        } catch (error: unknown) {
+            if (requestId !== latestSearchRequest || signal?.aborted) return;
+
+            const responseMessage = (error as { response?: { data?: { message?: string }; status?: number } })
+                .response;
+            const errorMessage = responseMessage?.status === 500
+                ? "Error del servidor. Por favor, intenta nuevamente más tarde."
+                : responseMessage?.data?.message || "No se pudo realizar la búsqueda. Intenta nuevamente.";
+            set({ searchError: errorMessage });
+        } finally {
+            if (requestId === latestSearchRequest) {
+                set({ isSearching: false });
+            }
+        }
+    },
+
+    clearSearch: () => {
+        latestSearchRequest += 1;
+        set({ searchResults: null, isSearching: false, searchError: null });
+    },
+
+    navigateToSearchTarget: (section, breadcrumb, targetFolder) => {
+        const normalizedBreadcrumb = breadcrumb.map((item) => ({
+            id: String(item.id),
+            name: item.name,
+        }));
+        const normalizedTarget = targetFolder
+            ? { id: String(targetFolder.id), name: targetFolder.name }
+            : null;
+        const folderId = normalizedTarget?.id ?? null;
+
+        set({
+            section,
+            currentFolderId: folderId,
+            path: [
+                { id: "", name: "Inicio" },
+                ...normalizedBreadcrumb,
+                ...(normalizedTarget ? [normalizedTarget] : []),
+            ],
+            contents: null,
+            contentsError: null,
+            error: null,
+        });
+        get().fetchContents(folderId ?? undefined);
+    },
 
 }));
 

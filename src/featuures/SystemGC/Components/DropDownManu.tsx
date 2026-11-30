@@ -41,19 +41,19 @@ const DropDownManu: React.FC<DropDownManuProps> = ({
   return (
     <Menu
       as="div"
-      className="relative inline-block text-left rounded-md outline outline-offset-2 outline-3 outline-gray-300"
+      className="relative inline-block text-left rounded-md"
     >
       {({ open }) => (
         <>
           <div>
-            <MenuButton as={Button} variant="primary">
-              Nuevo
+            <MenuButton as={Button} variant="primary" className="gap-1">
               <PlusIcon
-                arial-hidden="true"
-                className={`w-6 h-6 -mr-1 text-gray-800 dark:text-white duration-300 transform ${
+                aria-hidden="true"
+                className={`h-4 w-4 text-white duration-300 transform ${
                   open ? "rotate-132" : ""
                 }`}
               />
+              Nuevo
             </MenuButton>
           </div>
 
