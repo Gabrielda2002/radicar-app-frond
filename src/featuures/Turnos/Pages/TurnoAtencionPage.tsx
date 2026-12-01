@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Clock3, PhoneCall, RefreshCw, UserRound } from "lucide-react";
+import { PhoneCall, RefreshCw } from "lucide-react";
 import { useAuth } from "@/context/authContext";
 import Button from "@/components/common/Ui/Button";
 import Input from "@/components/common/Ui/Input";
@@ -7,6 +7,8 @@ import Select from "@/components/common/Ui/Select";
 import { useStoreTurnoAtencion } from "../store/useStoreTurnoAtencion";
 import type { ITurnoAtencionActiveTurn } from "@/models/ITurnoAtencion";
 import TurnoAtencionSessionSetup from "../Components/TurnoAtencionSessionSetup";
+import { TurnoAtencionQueue } from "../Components/TurnoAtencionQueue";
+import { useTurnoAtencionLive } from "../hooks/useTurnoAtencionLive";
 
 const ALLOWED_ROLES = [1, 10];
 
@@ -24,12 +26,17 @@ const TurnoAtencionPage = () => {
     loadState,
     closeSession,
     performAction,
+    reset,
   } = useStoreTurnoAtencion();
   const [transferServiceId, setTransferServiceId] = useState("");
   const [cancelReason, setCancelReason] = useState("");
   const authorized = ALLOWED_ROLES.includes(Number(rol));
   const activeModule = options.modules.find(
     (module) => module.id === data?.session?.modulo.id,
+  );
+  useTurnoAtencionLive(
+    authorized ? activeModule?.headquarterId : undefined,
+    data?.session?.modulo.floorId,
   );
   const transferOptions = (
     options.servicesByHeadquarter.find(
@@ -40,7 +47,8 @@ const TurnoAtencionPage = () => {
   useEffect(() => {
     if (!authorized) return;
     void Promise.all([loadOptions(), loadState()]);
-  }, [authorized, loadOptions, loadState]);
+    return reset;
+  }, [authorized, loadOptions, loadState, reset]);
 
   const handleAction = async (
     action: Parameters<typeof performAction>[0]["action"],
@@ -197,7 +205,7 @@ const TurnoAtencionPage = () => {
               <Button
                 type="button"
                 onClick={() => void handleAction("LLAMAR")}
-                disabled={isMutating}
+                disabled={isMutating || isLoading}
                 size="lg"
                 className="mt-4"
                 icon={<PhoneCall className="h-4 w-4" />}
@@ -207,61 +215,13 @@ const TurnoAtencionPage = () => {
             </section>
           )}
 
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-gray-700">
-              <div>
-                <h2 className="font-bold text-slate-900 dark:text-white">
-                  Próximos turnos
-                </h2>
-                <p className="mt-1 text-sm text-slate-500 dark:text-gray-400">
-                  {data.pendingQueueCount} en espera · solo consulta
-                </p>
-              </div>
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600 dark:bg-gray-700 dark:text-gray-200">
-                {data.pendingQueue.length}
-              </span>
-            </div>
-            {data.pendingQueue.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-500 dark:text-gray-400">
-                No hay turnos pendientes para tus servicios.
-              </p>
-            ) : (
-              <div className="divide-y divide-slate-100 dark:divide-gray-700">
-                {data.pendingQueue.map((turn, index) => (
-                  <div
-                    key={`${turn.ticketCode}-${index}`}
-                    className="grid gap-3 px-5 py-4 sm:grid-cols-[1fr_1.5fr_1.2fr_auto] sm:items-center"
-                  >
-                    <span className="font-mono text-lg font-bold text-slate-900 dark:text-white">
-                      {turn.ticketCode}
-                    </span>
-                    <span className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-gray-200">
-                      <UserRound className="h-4 w-4 text-slate-400" />
-                      {turn.patientName}
-                    </span>
-                    <span className="text-sm text-slate-600 dark:text-gray-300">
-                      {turn.serviceName}
-                    </span>
-                    <span className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-gray-400">
-                      <Clock3 className="h-4 w-4" />
-                      {turn.waitingMinutes} min{" "}
-                      <b
-                        className={
-                          turn.priority === "PRIORITARIO"
-                            ? "rounded-full bg-amber-100 px-2 py-1 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
-                            : "rounded-full bg-slate-100 px-2 py-1 text-slate-600 dark:bg-gray-700 dark:text-gray-200"
-                        }
-                      >
-                        {turn.priority === "PRIORITARIO"
-                          ? "Prioritario"
-                          : "General"}
-                      </b>
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+          <TurnoAtencionQueue
+            key={data.session?.id}
+            data={data}
+            headquarterSlug={activeModule?.headquarterSlug}
+            canCall={!data.activeTurn && !isMutating && !isLoading}
+            onCall={(turnoId) => void performAction({ action: "LLAMAR", turnoId })}
+          />
         </>
       )}
     </main>
@@ -314,6 +274,16 @@ const ActiveTurnCard = ({
           <p className="mt-2 text-slate-700 dark:text-gray-200">
             {turn.patient.name} · {turn.service.name}
           </p>
+          {turn.status === "EN_ATENCION" ? (
+            <dl className="flex flex-wrap gap-4 mt-3 text-sm">
+              {turn.patient.documentNumber ? (
+                <div><dt className="font-semibold">Documento</dt><dd>{turn.patient.documentNumber}</dd></div>
+              ) : null}
+              {turn.patient.phoneNumber ? (
+                <div><dt className="font-semibold">Celular</dt><dd>{turn.patient.phoneNumber}</dd></div>
+              ) : null}
+            </dl>
+          ) : null}
         </div>
         <span className="rounded-full bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-200">
           {turn.priority === "PRIORITARIO" ? "Prioritario" : "General"}

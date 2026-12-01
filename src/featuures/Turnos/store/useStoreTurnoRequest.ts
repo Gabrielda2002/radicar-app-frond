@@ -4,6 +4,7 @@ import type {
   ITurnoRequest,
   ITurnoSedeConfig,
   ITurnoVerification,
+  TurnoIssueResultType,
 } from "@/models/ITurnos";
 import {
   createTurnoTicket,
@@ -25,7 +26,7 @@ interface UseStoreTurnoRequest {
   version: number;
   load: (slug: string) => Promise<void>;
   verify: (identity: ITurnoIdentity) => Promise<ITurnoVerification | null>;
-  submit: (request: ITurnoRequest) => Promise<string | null>;
+  submit: (request: ITurnoRequest) => Promise<TurnoIssueResultType | null>;
   clearVerification: () => void;
   reset: () => void;
 }
@@ -89,9 +90,10 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
           documentType: request.documentTypeId,
         });
         if (get().version !== version) return null;
-        const token =
-          current.activeTurn?.ticketToken || (await createTurnoTicket(request));
-        return get().version === version ? token : null;
+        const result = current.activeTurn
+          ? { activeTicket: current.activeTurn }
+          : await createTurnoTicket(request);
+        return get().version === version ? result : null;
       } catch (error: unknown) {
         if (get().version === version) set({ error: getTurnoError(error) });
         return null;

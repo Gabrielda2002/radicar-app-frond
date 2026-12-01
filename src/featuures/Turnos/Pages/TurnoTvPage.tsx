@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { useStoreTurnoTv } from "../store/useStoreTurnoTv";
 import { useTurnoTvLive } from "../hooks/useTurnoTvLive";
@@ -13,32 +13,54 @@ import { TvWaitingState } from "../Components/Tv/TvWaitingState";
 
 const TurnoTvPage = () => {
   const { slug } = useParams<{ slug: string }>();
-  const safeSlug = slug || "";
+  const [params] = useSearchParams();
+  const floors = params.getAll("floorId");
+  const floorId = floors[0];
+  const invalidFloor =
+    floors.length > 1 ||
+    (floorId !== undefined &&
+      (!/^\d+$/.test(floorId) || !Number.isSafeInteger(Number(floorId)) || Number(floorId) <= 0));
+  return <TurnoTvScreen
+    key={JSON.stringify([slug, floorId, invalidFloor])}
+    slug={slug ?? ""}
+    floorId={floorId}
+    invalidFloor={invalidFloor}
+  />;
+};
 
+const TurnoTvScreen = ({ slug, floorId, invalidFloor }: {
+  slug: string;
+  floorId?: string;
+  invalidFloor: boolean;
+}) => {
   const {
-    data,
+    data: snapshot,
     error,
     isLoading,
     isLiveConnected,
-    isOutdated,
-    highlightedTurnoId,
     load,
     reset,
   } = useStoreTurnoTv();
+  const data =
+    !invalidFloor && snapshot?.headquarter.slug === slug &&
+    (floorId === undefined ? snapshot.floor === null : snapshot.floor?.id === Number(floorId))
+      ? snapshot
+      : null;
+  const isOutdated = Boolean(data && (!isLiveConnected || error));
 
-  const audio = useTurnoTvLive(safeSlug, data?.headquarter.id);
+  const audio = useTurnoTvLive(slug, floorId, data?.tvRoom);
   const { soundEnabled, toggleSound } = audio;
 
   useEffect(() => {
-    if (safeSlug) {
-      void load(safeSlug);
+    if (slug && !invalidFloor) {
+      void load(slug, floorId);
     }
     return () => {
       reset();
     };
-  }, [safeSlug, load, reset]);
+  }, [slug, floorId, invalidFloor, load, reset]);
 
-  if (error && !data) {
+  if (invalidFloor || (error && !data)) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-slate-950 p-6 text-center text-white">
         <div className="max-w-md rounded-3xl border border-red-500/30 bg-slate-900 p-8 shadow-2xl">
@@ -49,21 +71,23 @@ const TurnoTvPage = () => {
           <h1 className="mt-4 text-2xl font-black text-white">
             No pudimos cargar la pantalla de la sede
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-slate-300">{error}</p>
-          <button
+          <p className="mt-3 text-sm leading-relaxed text-slate-300">
+            {invalidFloor ? "El enlace debe indicar un único floorId entero positivo." : error}
+          </p>
+          {!invalidFloor ? <button
             type="button"
-            onClick={() => safeSlug && void load(safeSlug)}
+            onClick={() => slug && void load(slug, floorId)}
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-slate-950"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
             Reintentar
-          </button>
+          </button> : null}
         </div>
       </div>
     );
   }
 
-  if (isLoading && !data) {
+  if (!data && (isLoading || slug)) {
     return (
       <div
         role="status"
@@ -80,15 +104,15 @@ const TurnoTvPage = () => {
   const activeTurns = data?.activeTurns || [];
   const upcomingTurns = data?.upcomingTurns || [];
   const recentCalls = data?.recentCalls ?? [];
-  const highlightedTurn =
-    activeTurns.find(
-      (turn) => turn.turnoId === highlightedTurnoId && turn.status === "LLAMADO",
-    ) ?? activeTurns.find((turn) => turn.status === "LLAMADO");
+  const highlightedTurn = activeTurns.find((turn) => turn.status === "LLAMADO");
+  const locationName = data?.floor
+    ? `${data.headquarter.name} · ${data.floor.name}`
+    : data?.headquarter.name;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-white selection:bg-emerald-500 selection:text-slate-950">
       <TvHeader
-        headquarterName={data?.headquarter.name}
+        headquarterName={locationName}
         isLiveConnected={isLiveConnected}
         isOutdated={isOutdated}
         soundEnabled={soundEnabled}

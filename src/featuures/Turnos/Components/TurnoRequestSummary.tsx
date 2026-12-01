@@ -1,6 +1,5 @@
 import { MapPin } from "lucide-react";
 import type { ITurnoSedeConfig, ITurnoRequestForm } from "@/models/ITurnos";
-import { TURNO_CLASSIFICATION_LABELS } from "../constants/turnoClassification";
 
 interface TurnoRequestSummaryProps {
   values: ITurnoRequestForm;
@@ -29,9 +28,7 @@ const TurnoRequestSummary = ({
     ["Celular", values.phoneNumber],
     [
       "Clasificación",
-      values.classification
-        ? TURNO_CLASSIFICATION_LABELS[values.classification]
-        : "",
+      config.classifications.find(({ code }) => code === values.classification)?.name,
     ],
   ];
   return (

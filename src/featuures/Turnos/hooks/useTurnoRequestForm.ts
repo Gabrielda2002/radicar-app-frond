@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useFormik, type FormikHelpers } from "formik";
 import { useNavigate } from "react-router-dom";
 import * as Yup from "yup";
-import type { ITurnoRequestForm } from "@/models/ITurnos";
+import type { ITurnoRequestForm, ITurnoSedeConfig, TurnoIssueResultType } from "@/models/ITurnos";
 import { getTurnoError } from "../services/turnos.service";
 import { useStoreTurnoRequest } from "../store/useStoreTurnoRequest";
-import { TURNO_CLASSIFICATION_VALUES } from "../constants/turnoClassification";
 
 const identitySchema = Yup.object({
   documentTypeId: Yup.string().required("Selecciona un tipo de documento"),
@@ -28,12 +27,6 @@ const detailsSchema = Yup.object({
     .matches(/^\d+$/, "Ingresa solo números")
     .max(10, "Ingresa máximo 10 dígitos")
     .required("Ingresa tu número de celular"),
-});
-
-const classificationSchema = Yup.object({
-  classification: Yup.string()
-    .oneOf(TURNO_CLASSIFICATION_VALUES, "Selecciona una clasificación válida")
-    .required("Selecciona el trámite que vas a realizar"),
 });
 
 const serviceSchema = Yup.object({
@@ -73,11 +66,17 @@ const getLocation = (): Promise<GeolocationPosition> =>
     );
   });
 
-export const useTurnoRequestForm = (slug: string) => {
+export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
   const navigate = useNavigate();
   const [step, setStep] = useState<number>(0);
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [activeTicket, setActiveTicket] = useState<TurnoIssueResultType["activeTicket"]>();
+  const classificationSchema = Yup.object({
+    classification: Yup.string()
+      .oneOf(config.classifications.map(({ code }) => code), "Selecciona una clasificación válida")
+      .required("Selecciona el trámite que vas a realizar"),
+  });
   const skipLocation = useRef(false);
   const active = useRef(true);
   const verify = useStoreTurnoRequest((state) => state.verify);
@@ -101,11 +100,10 @@ export const useTurnoRequestForm = (slug: string) => {
       documentType: Number(values.documentTypeId),
     });
     if (!result || !active.current) return;
-    if (result.activeTurn)
-      return navigate(
-        `/turnos/ticket/${encodeURIComponent(result.activeTurn.ticketToken)}`,
-        { state: { requestSlug: slug } },
-      );
+    if (result.activeTurn) {
+      setActiveTicket(result.activeTurn);
+      return;
+    }
     await helpers.setValues(
       {
         ...values,
@@ -127,7 +125,7 @@ export const useTurnoRequestForm = (slug: string) => {
       const position = skip ? null : await getLocation();
       if (!active.current) return;
       setIsLocating(false);
-      const token = await submit({
+      const result = await submit({
         slug,
         serviceId: Number(values.serviceId),
         classification: values.classification,
@@ -143,9 +141,13 @@ export const useTurnoRequestForm = (slug: string) => {
             }
           : { skipGeolocation: true }),
       });
-      if (token) {
+      if (!result || !active.current) return;
+      if (result.activeTicket) {
+        setActiveTicket(result.activeTicket);
+      } else {
+        const { token, floor, headquarter } = result.ticket;
         navigate(`/turnos/ticket/${encodeURIComponent(token)}`, {
-          state: { requestSlug: slug },
+          state: { requestSlug: slug, headquarterId: headquarter.id, issuedFloor: floor },
         });
       }
     } catch (error: unknown) {
@@ -182,6 +184,7 @@ export const useTurnoRequestForm = (slug: string) => {
                     .concat(prioritySchema),
     onSubmit: async (values, helpers) => {
       setLocationError(null);
+      setActiveTicket(undefined);
       if (step === 0) return identify(values, helpers);
       if (step > 0 && step < 5) {
         helpers.setTouched({});
@@ -194,6 +197,7 @@ export const useTurnoRequestForm = (slug: string) => {
 
   const goBack = () => {
     setLocationError(null);
+    setActiveTicket(undefined);
     formik.setTouched({});
     setStep((current) => Math.max(0, current - 1));
   };
@@ -218,6 +222,10 @@ export const useTurnoRequestForm = (slug: string) => {
     isLocating,
     locationError,
     submitWithoutLocation,
-    clearVerification,
+    activeTicket,
+    clearVerification: () => {
+      setActiveTicket(undefined);
+      clearVerification();
+    },
   };
 };

@@ -9,10 +9,11 @@ import type {
   ITurnoTicket,
   ITurnoTvState,
   ITurnoVerification,
+  TurnoIssueResultType,
   TurnoStatusType,
 } from "@/models/ITurnos";
 import type {
-  ITurnoAtencionActionResponse,
+  TurnoAtencionActionResponseType,
   ITurnoAtencionOptions,
   ITurnoAtencionState,
 } from "@/models/ITurnoAtencion";
@@ -24,7 +25,11 @@ export const fetchTurnoAtencionOptions =
     );
     if (
       !Array.isArray(data.modules) ||
-      !data.modules.every((module) => Number.isInteger(module.headquarterId)) ||
+      !data.modules.every(
+        (module) =>
+          Number.isInteger(module.headquarterId) &&
+          (module.headquarterSlug === null || typeof module.headquarterSlug === "string"),
+      ) ||
       !Array.isArray(data.servicesByHeadquarter) ||
       !data.servicesByHeadquarter.every(
         (group) =>
@@ -51,7 +56,9 @@ export const fetchTurnoAtencionState =
     );
     if (
       typeof data.hasActiveSession !== "boolean" ||
-      !Array.isArray(data.pendingQueue)
+      !Array.isArray(data.pendingQueue) ||
+      !Array.isArray(data.pendingQueueByClassification) ||
+      !Array.isArray(data.callHistory)
     ) {
       throw new Error("El estado de atención tiene un formato incorrecto.");
     }
@@ -70,18 +77,12 @@ export const closeTurnoAtencionSession = async (): Promise<void> => {
 };
 
 export const executeTurnoAtencionAction = async (input: {
-  action:
-    | "LLAMAR"
-    | "RELLAMAR"
-    | "INICIAR"
-    | "FINALIZAR"
-    | "NO_ASISTIO"
-    | "TRANSFERIR"
-    | "CANCELAR";
+  action: TurnoAtencionActionResponseType["action"];
   newServiceId?: number;
+  turnoId?: number;
   notes?: string;
-}): Promise<ITurnoAtencionActionResponse> => {
-  const { data } = await api.post<ITurnoAtencionActionResponse>(
+}): Promise<TurnoAtencionActionResponseType> => {
+  const { data } = await api.post<TurnoAtencionActionResponseType>(
     "/turnos/atencion/accion",
     input,
   );
@@ -90,14 +91,17 @@ export const executeTurnoAtencionAction = async (input: {
 
 export const fetchTurnoConfig = async (
   slug: string,
+  signal?: AbortSignal,
 ): Promise<ITurnoSedeConfig> => {
   const { data } = await api.get<ITurnoSedeConfig>(
     `/turnos/sedes/${encodeURIComponent(slug)}/config`,
+    { signal },
   );
   if (
     !data.headquarter ||
     !Array.isArray(data.services) ||
-    !Array.isArray(data.documentTypes)
+    !Array.isArray(data.documentTypes) ||
+    !Array.isArray(data.classifications)
   )
     throw new Error(
       "La configuración de la sede está incompleta. Intenta consultarla nuevamente.",
@@ -121,7 +125,7 @@ export const verifyTurnoPatient = async (
 
 export const createTurnoTicket = async (
   request: ITurnoRequest,
-): Promise<string> => {
+): Promise<TurnoIssueResultType> => {
   try {
     const { data } = await api.post<ITurnoCreatedTicket>(
       "/turnos/ticket",
@@ -131,14 +135,14 @@ export const createTurnoTicket = async (
       throw new Error(
         "No se recibió el enlace del turno. Verifica tu documento antes de reintentar.",
       );
-    return data.token;
+    return { ticket: data };
   } catch (error: unknown) {
     if (
       axios.isAxiosError<{ activeTicket?: ITurnoActiveTicket }>(error) &&
       error.response?.status === 409
     ) {
-      const token = error.response.data.activeTicket?.ticketToken;
-      if (token) return token;
+      const activeTicket = error.response.data.activeTicket;
+      if (activeTicket?.ticketToken) return { activeTicket };
     }
     throw error;
   }
@@ -187,16 +191,21 @@ export const submitTurnoSurvey = async (
 
 export const fetchTurnoTvState = async (
   slug: string,
+  floorId?: string,
 ): Promise<ITurnoTvState> => {
   const { data } = await api.get<ITurnoTvState>(
     `/turnos/tv/${encodeURIComponent(slug)}/estado`,
+    { params: { floorId } },
   );
   if (
     !data ||
     !data.headquarter ||
     typeof data.headquarter.id !== "number" ||
     !Array.isArray(data.activeTurns) ||
-    !Array.isArray(data.upcomingTurns)
+    !Array.isArray(data.upcomingTurns) ||
+    !Array.isArray(data.recentCalls) ||
+    !data.tvRoom ||
+    (floorId === undefined ? data.floor !== null : data.floor?.id !== Number(floorId))
   ) {
     throw new Error(
       "La información de la pantalla de la sede no está disponible o tiene un formato incorrecto.",

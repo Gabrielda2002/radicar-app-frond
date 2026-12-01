@@ -189,7 +189,8 @@
         }
       }
     }
-    setText(get("sede"), state.headquarter.name || "Sede de atención");
+    var locationName = state.headquarter.name || "Sede de atención";
+    setText(get("sede"), state.floor ? locationName + " · " + state.floor.name : locationName);
     renderCurrent(highlight);
     renderUpcoming(state.upcomingTurns);
     renderRecentCalls(Array.isArray(state.recentCalls) ? state.recentCalls : []);
@@ -206,23 +207,28 @@
     notice.style.display = "";
   }
 
-  function handleResponse(request) {
+  function handleResponse(request, floorId) {
     if (request.status !== 200) {
-      showConnectionError(request.status === 404 ? "Sede no encontrada o no habilitada."
-        : "No se pudo consultar el estado de turnos. Volveremos a intentar.");
+      var message = request.status === 404 ? "Sede o piso no encontrado."
+        : request.status === 400 ? "Verifica el piso indicado en el enlace de TV."
+        : "No se pudo consultar el estado de turnos. Volveremos a intentar.";
+      showConnectionError(message);
       return;
     }
     try {
       var state = JSON.parse(request.responseText);
       if (!state || !state.headquarter || !Array.isArray(state.activeTurns) ||
-        !Array.isArray(state.upcomingTurns)) throw new Error("Estado de turnos incompleto.");
+        !Array.isArray(state.upcomingTurns) ||
+        (floorId === null ? state.floor !== null : !state.floor || state.floor.id !== floorId)) {
+        throw new Error("Estado de turnos incompleto.");
+      }
       renderState(state);
     } catch (_error) {
       showConnectionError("No se pudo leer el estado de turnos. Volveremos a intentar.");
     }
   }
 
-  function poll(url) {
+  function poll(url, floorId) {
     var request = new XMLHttpRequest();
     var deadline = window.setTimeout(function () {
       request.onreadystatechange = null;
@@ -231,16 +237,18 @@
     }, 10000);
     function retry() {
       showConnectionError("No se pudo conectar con el servicio de turnos. Volveremos a intentar.");
-      window.setTimeout(function () { poll(url); }, 5000);
+      window.setTimeout(function () { poll(url, floorId); }, 5000);
     }
     try {
-      request.open("GET", url + "?_=" + new Date().getTime(), true);
+      var query = "?_=" + new Date().getTime();
+      if (floorId !== null) query += "&floorId=" + floorId;
+      request.open("GET", url + query, true);
       request.onreadystatechange = function () {
         if (request.readyState !== 4) return;
         request.onreadystatechange = null;
         window.clearTimeout(deadline);
-        handleResponse(request);
-        window.setTimeout(function () { poll(url); }, 5000);
+        handleResponse(request, floorId);
+        window.setTimeout(function () { poll(url, floorId); }, 5000);
       };
       request.send(null);
     } catch (_error) {
@@ -248,6 +256,22 @@
       window.clearTimeout(deadline);
       retry();
     }
+  }
+
+  function readFloorId(search) {
+    var parts = search.substring(1).split("&");
+    var floorId = null;
+    for (var i = 0; i < parts.length; i++) {
+      var entry = parts[i].split("=");
+      if (decodeURIComponent(entry[0]) !== "floorId") continue;
+      var raw = decodeURIComponent(entry[1] || "");
+      if (floorId !== null || entry.length !== 2 || !/^\d+$/.test(raw) ||
+        Number(raw) <= 0 || Number(raw) > 9007199254740991) {
+        throw new Error("Piso de TV inválido.");
+      }
+      floorId = Number(raw);
+    }
+    return floorId;
   }
 
   function start() {
@@ -258,8 +282,14 @@
     if (!window.XMLHttpRequest || !window.JSON || !Array.isArray) {
       return showConnectionError("Este navegador no puede consultar el estado de turnos.");
     }
+    var floorId;
+    try {
+      floorId = readFloorId(window.location.search);
+    } catch (_error) {
+      return showConnectionError("El enlace debe indicar un único floorId entero positivo.");
+    }
     setupAudio();
-    poll(backend.replace(/\/+$/, "") + "/api/v1/turnos/tv/" + slugMatch[1] + "/estado");
+    poll(backend.replace(/\/+$/, "") + "/api/v1/turnos/tv/" + slugMatch[1] + "/estado", floorId);
   }
 
   start();

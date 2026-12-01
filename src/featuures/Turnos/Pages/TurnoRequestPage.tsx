@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -55,7 +55,8 @@ const TurnoRequestContent = ({
     locationError,
     submitWithoutLocation,
     clearVerification,
-  } = useTurnoRequestForm(slug);
+    activeTicket,
+  } = useTurnoRequestForm(slug, config);
   const verification = useStoreTurnoRequest((state) => state.data.verification);
   const error = useStoreTurnoRequest((state) => state.error);
   const isLoading = useStoreTurnoRequest((state) => state.isLoading);
@@ -63,7 +64,9 @@ const TurnoRequestContent = ({
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = formik.isSubmitting || isLoading;
   const unavailable =
-    config.services.length === 0 || config.documentTypes.length === 0;
+    config.services.length === 0 ||
+    config.documentTypes.length === 0 ||
+    config.classifications.length === 0;
   useEffect(() => {
     heading.current?.focus();
   }, [step]);
@@ -126,7 +129,7 @@ const TurnoRequestContent = ({
                 message={
                   config.services.length === 0
                     ? "Esta sede no tiene servicios habilitados. No es posible emitir un nuevo turno. Solicita orientación al personal de la sede."
-                    : "Esta sede no tiene tipos de documento disponibles. Solicita orientación al personal de la sede."
+                    : "Esta sede no tiene opciones completas para emitir turnos. Solicita orientación al personal de la sede."
                 }
               />
               <Button
@@ -153,7 +156,7 @@ const TurnoRequestContent = ({
                     isExistingPatient={verification?.exists === true}
                   />
                 ) : step === 2 ? (
-                  <TurnoClassificationSelection formik={formik} />
+                  <TurnoClassificationSelection formik={formik} classifications={config.classifications} />
                 ) : step === 3 ? (
                   <TurnoServiceSelection
                     formik={formik}
@@ -172,6 +175,17 @@ const TurnoRequestContent = ({
                 )}
                 {error || locationError ? (
                   <TurnoNotice message={locationError || error || ""} />
+                ) : null}
+                {activeTicket ? (
+                  <div role="status" className="p-4 text-sm bg-teal-50 rounded-xl dark:bg-teal-950/40">
+                    <p>Ya tienes el turno {activeTicket.ticketCode} en {activeTicket.headquarterName}{activeTicket.floor ? ` · ${activeTicket.floor.name}` : ""}.</p>
+                    <Link
+                      className="mt-2 inline-block font-semibold underline"
+                      to={`/turnos/ticket/${encodeURIComponent(activeTicket.ticketToken)}`}
+                    >
+                      Abrir mi turno activo
+                    </Link>
+                  </div>
                 ) : null}
                 {error ? (
                   <Button
@@ -198,6 +212,7 @@ const TurnoRequestContent = ({
                   )}
                   <Button
                     type="submit"
+                    disabled={Boolean(activeTicket)}
                     size="lg"
                     isLoading={busy}
                     icon={<ArrowRight className="h-4 w-4" />}
@@ -214,7 +229,7 @@ const TurnoRequestContent = ({
                             : "Continuar"}
                   </Button>
                 </div>
-                {import.meta.env.DEV && step === 5 ? (
+                {import.meta.env.DEV && step === 5 && !activeTicket ? (
                   <Button
                     type="button"
                     variant="outline"
@@ -247,8 +262,6 @@ const TurnoRequestPage = () => {
   const load = useStoreTurnoRequest((state) => state.load);
   const reset = useStoreTurnoRequest((state) => state.reset);
   const config = data.slug === slug ? data.config : null;
-
-  console.log(data);
 
   useEffect(() => {
     void load(slug);

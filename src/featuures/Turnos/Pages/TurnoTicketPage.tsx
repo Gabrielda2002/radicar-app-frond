@@ -18,6 +18,8 @@ import TurnoNotice from "../Components/TurnoNotice";
 import { useStoreTurnoTicket } from "../store/useStoreTurnoTicket";
 import { useTurnoTicketLive } from "../hooks/useTurnoTicketLive";
 import TurnoTicketDetails from "../Components/TurnoTicketDetails";
+import { useFetchTurnoClassifications } from "../hooks/useFetchTurnoClassifications";
+import type { ITurnoFloor } from "@/models/ITurnos";
 
 const TurnoTicketPage = () => {
   const { token = "" } = useParams();
@@ -46,10 +48,11 @@ const TurnoTicketPage = () => {
   const [comment, setComment] = useState<string>("");
 
   const ticket = data?.ticketToken === token ? data : null;
-  const requestSlug = (state as { requestSlug?: unknown } | null)?.requestSlug;
+  const origin = state as { requestSlug?: string; headquarterId?: number; issuedFloor?: ITurnoFloor | null } | null;
   const sedeSlug =
-    (typeof requestSlug === "string" && requestSlug.trim()) ||
+    (origin?.headquarterId === ticket?.headquarter.id && origin?.requestSlug) ||
     ticket?.headquarter.slug?.trim();
+  const classifications = useFetchTurnoClassifications(sedeSlug);
   const hasActiveActions =
     ticket?.status === "PENDIENTE" || ticket?.status === "LLAMADO";
 
@@ -86,7 +89,12 @@ const TurnoTicketPage = () => {
         aria-busy={isLoading}
       >
         <div className="space-y-3 p-4 sm:p-6">
-          {!ticket ? <h1 className="text-xl font-semibold">Tu turno digital</h1> : null}
+          {!ticket ? (
+            <>
+              <h1 className="text-xl font-semibold">Tu turno digital</h1>
+              {origin?.issuedFloor ? <p>Piso asignado al emitir: {origin.issuedFloor.name}</p> : null}
+            </>
+          ) : null}
           {!isLiveConnected && isOutdated ? (
             <div
               role="status"
@@ -110,7 +118,10 @@ const TurnoTicketPage = () => {
 
           {ticket ? (
             <>
-              <TurnoTicketDetails ticket={ticket} />
+              <TurnoTicketDetails
+                ticket={ticket}
+                classificationName={classifications.find(({ code }) => code === ticket.classification)?.name}
+              />
 
               {(ticket.status === "LLAMADO" ||
                 ticket.status === "EN_ATENCION") &&

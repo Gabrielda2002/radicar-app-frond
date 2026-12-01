@@ -29,7 +29,6 @@ interface UseStoreTurnoTicket {
   ) => Promise<boolean>;
   setIsLiveConnected: (connected: boolean) => void;
   setIsOutdated: (outdated: boolean) => void;
-  updatePartial: (partial: Partial<ITurnoTicket>) => void;
   reset: () => void;
 }
 
@@ -70,7 +69,7 @@ export const useStoreTurnoTicket = create<UseStoreTurnoTicket>((set, get) => ({
     try {
       const result = await cancelTurnoTicket(token, reason);
       const current = get().data;
-      if (current) {
+      if (current?.ticketToken === token) {
         set({
           data: {
             ...current,
@@ -78,6 +77,7 @@ export const useStoreTurnoTicket = create<UseStoreTurnoTicket>((set, get) => ({
           },
         });
       }
+      await get().load(token);
       return true;
     } catch (error: unknown) {
       set({ cancelError: getTurnoError(error) });
@@ -135,30 +135,6 @@ export const useStoreTurnoTicket = create<UseStoreTurnoTicket>((set, get) => ({
   setIsLiveConnected: (isLiveConnected) => set({ isLiveConnected }),
 
   setIsOutdated: (isOutdated) => set({ isOutdated }),
-
-  updatePartial: (partial) => {
-    const current = get().data;
-    if (!current) return;
-
-    const updated: ITurnoTicket = {
-      ...current,
-      ...partial,
-      headquarter: partial.headquarter ?? current.headquarter,
-      service: partial.service ?? current.service,
-      patient: partial.patient ?? current.patient,
-      modulo: partial.modulo !== undefined ? partial.modulo : current.modulo,
-    };
-
-    (Object.keys(partial) as Array<keyof ITurnoTicket>).forEach((key) => {
-      const val = partial[key];
-      if (val !== undefined) {
-        // @ts-expect-error dynamic assignment
-        updated[key] = val;
-      }
-    });
-
-    set({ data: updated });
-  },
 
   reset: () =>
     set({

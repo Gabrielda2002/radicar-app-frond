@@ -1,6 +1,5 @@
 import { Clock3, MapPin, Users } from "lucide-react";
 import type { ITurnoTicket, TurnoStatusType } from "@/models/ITurnos";
-import { TURNO_CLASSIFICATION_LABELS } from "../constants/turnoClassification";
 
 const statusLabels: Record<TurnoStatusType, string> = {
   PENDIENTE: "En espera",
@@ -14,9 +13,10 @@ const statusLabels: Record<TurnoStatusType, string> = {
 
 interface TurnoTicketDetailsProps {
   ticket: ITurnoTicket;
+  classificationName?: string;
 }
 
-const TurnoTicketDetails = ({ ticket }: TurnoTicketDetailsProps) => (
+const TurnoTicketDetails = ({ ticket, classificationName }: TurnoTicketDetailsProps) => (
   <>
     <div className="text-center">
       <h1 className="text-5xl font-bold tracking-tight tabular-nums sm:text-6xl" aria-label={`Turno ${ticket.ticketCode}`}>
@@ -33,11 +33,12 @@ const TurnoTicketDetails = ({ ticket }: TurnoTicketDetailsProps) => (
           aria-hidden="true"
         />
         {ticket.headquarter.name}
+        {ticket.floor ? ` · ${ticket.floor.name}` : ""}
       </p>
       <p className="text-sm font-semibold">{ticket.service.name}</p>
       {ticket.classification ? (
         <p className="text-sm text-slate-600 dark:text-gray-300">
-          Clasificación: {TURNO_CLASSIFICATION_LABELS[ticket.classification]}
+          Clasificación: {classificationName ?? ticket.classification.replace(/_/g, " ").toLowerCase()}
         </p>
       ) : null}
       <p className="text-sm text-slate-500 dark:text-gray-400">
@@ -46,6 +47,13 @@ const TurnoTicketDetails = ({ ticket }: TurnoTicketDetailsProps) => (
     </div>
     {ticket.status === "PENDIENTE" ? (
       <div className="grid grid-cols-2 gap-2">
+        <p className="col-span-2 text-sm text-slate-600 dark:text-gray-300">
+          En la fila desde: {new Date(ticket.queueEnteredAt).toLocaleTimeString("es-CO", {
+            hour: "2-digit",
+            minute: "2-digit",
+            timeZone: "America/Bogota",
+          })}
+        </p>
         <div className="p-2 bg-slate-50 rounded-xl dark:bg-gray-800">
           <Users
             className="h-4 w-4 text-color dark:text-teal-300"

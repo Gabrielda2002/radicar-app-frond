@@ -1,8 +1,4 @@
 export type TurnoPriorityType = "GENERAL" | "PRIORITARIO";
-export type TurnoClassificationType =
-  | "ASIGNACION_CITAS"
-  | "CONFIRMACION_CITAS"
-  | "TRAMITES_ADMINISTRATIVOS";
 export type TurnoStatusType =
   | "PENDIENTE"
   | "LLAMADO"
@@ -17,12 +13,22 @@ export interface ITurnoOption {
   name: string;
 }
 
+export interface ITurnoClassification {
+  code: string;
+  name: string;
+}
+
+export interface ITurnoFloor extends ITurnoOption {
+  code: string;
+}
+
 export interface ITurnoSedeConfig {
   headquarter: ITurnoOption & { slug: string; address: string };
   geo: { latitude: number; longitude: number; geoRadiusMeters: number };
   averageServiceMinutes: number;
   services: ITurnoOption[];
   documentTypes: ITurnoOption[];
+  classifications: ITurnoClassification[];
 }
 
 export interface ITurnoIdentity {
@@ -38,7 +44,7 @@ export interface ITurnoPatient {
   phoneNumber: string;
 }
 
-export interface ITurnoActiveTicket {
+export interface ITurnoExistingTicket {
   ticketToken: string;
   ticketCode: string;
   status: TurnoStatusType;
@@ -46,16 +52,20 @@ export interface ITurnoActiveTicket {
   headquarterName: string;
 }
 
+export interface ITurnoActiveTicket extends ITurnoExistingTicket {
+  floor: ITurnoFloor | null;
+}
+
 export interface ITurnoVerification {
   exists: boolean;
   patient: ITurnoPatient | null;
-  activeTurn: ITurnoActiveTicket | null;
+  activeTurn: ITurnoExistingTicket | null;
 }
 
 export interface ITurnoRequest {
   slug: string;
   serviceId: number;
-  classification: TurnoClassificationType;
+  classification: string;
   documentNumber: string;
   documentTypeId: number;
   name: string;
@@ -71,7 +81,7 @@ export interface ITurnoRequestForm {
   documentNumber: string;
   name: string;
   phoneNumber: string;
-  classification: TurnoClassificationType | "";
+  classification: string;
   serviceId: string;
   priority: TurnoPriorityType | "";
 }
@@ -79,14 +89,36 @@ export interface ITurnoRequestForm {
 export interface ITurnoCreatedTicket {
   token: string;
   ticketCode: string;
+  priority: TurnoPriorityType;
+  dailyNumber: number;
+  classification: string | null;
+  floor: ITurnoFloor | null;
+  status: TurnoStatusType;
+  aheadCount: number;
+  estimatedWaitMinutes: number | null;
+  queueEnteredAt: string;
+  headquarter: ITurnoOption;
+  service: ITurnoOption;
+  createdAt: string;
 }
+
+export type TurnoIssueResultType =
+  | { ticket: ITurnoCreatedTicket; activeTicket?: never }
+  | {
+      ticket?: never;
+      activeTicket: ITurnoExistingTicket &
+        Partial<Pick<ITurnoActiveTicket, "floor">>;
+    };
 
 export interface ITurnoTicket {
   ticketToken: string;
   ticketCode: string;
   status: TurnoStatusType;
   priority: TurnoPriorityType;
-  classification?: TurnoClassificationType | null;
+  classification: string | null;
+  floor: ITurnoFloor | null;
+  queueEnteredAt: string;
+  dailyNumber: number;
   headquarter: ITurnoOption & { slug?: string };
   service: ITurnoOption;
   patient: { name: string; documentNumber: string };
@@ -95,6 +127,9 @@ export interface ITurnoTicket {
   aheadCount: number;
   estimatedWaitMinutes: number | null;
   callCount: number;
+  calledAt: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
   hasSurvey: boolean;
   createdAt: string;
 }
@@ -128,6 +163,8 @@ export interface ITurnoTvRecentCall {
 
 export interface ITurnoTvState {
   headquarter: ITurnoOption & { slug: string };
+  floor: ITurnoFloor | null;
+  tvRoom: string;
   activeTurns: ITurnoTvItem[];
   upcomingTurns: ITurnoTvUpcomingItem[];
   recentCalls: ITurnoTvRecentCall[];
