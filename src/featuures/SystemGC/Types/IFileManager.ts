@@ -26,6 +26,29 @@ export interface Folder {
   }
 }
 
+export type SearchSection = "suh" | "ci" | "sst" | "sgc";
+
+export interface ISearchBreadcrumbItem {
+  id: string | number;
+  name: string;
+}
+
+export interface ISearchFolderResult extends Folder {
+  section: SearchSection;
+  breadcrumb: ISearchBreadcrumbItem[];
+}
+
+export interface ISearchFileResult extends FileItem {
+  section: SearchSection;
+  folderId: string | number | null;
+  breadcrumb: ISearchBreadcrumbItem[];
+}
+
+export interface IGlobalSearchResults {
+  folders: ISearchFolderResult[];
+  files: ISearchFileResult[];
+}
+
 export interface FolderContents {
   files: FileItem[];
   folders: Folder[];

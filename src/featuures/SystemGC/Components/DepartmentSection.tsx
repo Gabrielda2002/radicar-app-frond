@@ -4,6 +4,7 @@ import { Folder } from "../Types/IFileManager";
 import useFileManagerStore from "../Store/useFileManagerStore";
 import ItemMenu from "./ItemMenu";
 import { FolderIcon } from "@heroicons/react/24/outline";
+import { Building2 } from "lucide-react";
 
 interface DepartmentSectionProps {
   departmentName: string;
@@ -11,6 +12,7 @@ interface DepartmentSectionProps {
   folders: Folder[];
   defaultExpanded?: boolean;
   folderCount: number;
+  fileCounts: Record<string, number>;
   getIconForFolder: (folder: Folder) => React.ComponentType<{ className?: string }> | null;
   rol: string | null;
 }
@@ -21,6 +23,7 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
   defaultExpanded = true,
   folderCount,
   getIconForFolder,
+  fileCounts,
   rol,
 }) => {
   const { navigateToFolder, deleteItemById } = useFileManagerStore();
@@ -32,25 +35,31 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
   }, [defaultExpanded]);
 
   return (
-    <div className="mb-6">
+    <div className="mb-4 overflow-visible rounded-xl border border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-900">
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className={`w-full flex items-center justify-between dark:bg-gray-900 bg-gray-200 p-4 rounded-lg shadow-md transition-all duration-300 hover:shadow-lg group bg-gradient-to-r`}
+        aria-expanded={isExpanded}
+        className={`flex w-full items-center justify-between border-gray-200 px-5 py-3 text-left dark:border-gray-700 ${
+          isExpanded
+            ? "rounded-t-xl border-b bg-gray-300 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-700"
+            : "rounded-xl bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 dark:hover:bg-gray-700"
+        }`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {isExpanded ? (
-            <ChevronDownIcon className="w-6 h-6 dark:text-colorIcon transition-transform duration-300" />
+            <ChevronDownIcon className="h-4 w-4 text-slate-500 transition-transform duration-300 dark:text-gray-300" />
           ) : (
-            <ChevronRightIcon className="w-6 h-6 dark:text-colorIcon transition-transform duration-300" />
+            <ChevronRightIcon className="h-4 w-4 text-slate-500 transition-transform duration-300 dark:text-gray-300" />
           )}
 
-          <h3 className="text-lg font-bold text-gray-700 dark:text-gray-200 flex items-center gap-2">
-            🏥 {departmentName}
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200">
+            <Building2 className="h-4 w-4 text-color dark:text-color" />
+            {departmentName}
           </h3>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 text-sm font-semibold text-gray-700 dark:text-gray-200 dark:bg-white/20 bg-black/20 rounded-full backdrop-blur-sm">
+          <span className="rounded-full bg-gray-100 px-3 py-1.5 text-sm font-semibold text-color shadow-sm ring-1 ring-gray-100 dark:bg-gray-800 dark:text-color dark:ring-gray-700">
             {folderCount} {folderCount === 1 ? "carpeta" : "carpetas"}
           </span>
         </div>
@@ -58,10 +67,10 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
 
       <div
         className={`transition-all duration-300 ease-in-out ${
-          isExpanded ? "max-h-[5000px] opacity-100 mt-4" : "max-h-0 opacity-0 overflow-hidden"
+          isExpanded ? "max-h-[5000px] opacity-100" : "max-h-0 overflow-hidden opacity-0"
         }`}
       >
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:grid-cols-4 px-2">
+        <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 xl:grid-cols-4">
           {folders.map((folder) => {
             const CustomIcon = getIconForFolder(folder);
 
@@ -69,32 +78,34 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
               <div
                 key={folder.id}
                 onClick={() => navigateToFolder(folder.id.toString(), folder.name)}
-                className="relative flex flex-col items-center p-4 text-gray-700 duration-500 bg-gray-100 border-2 rounded-md shadow-sm cursor-pointer dark:shadow-indigo-500 dark:border-gray-700 dark:bg-gray-700 hover:shadow-lg dark:hover:bg-gray-600 dark:text-gray-300 dark:hover:text-indigo-500 dark:hover:underline"
+                className="group relative flex min-h-28 cursor-pointer flex-col overflow-visible rounded-xl border-gray-200 bg-white p-3 text-left shadow-sm transition-all duration-200 hover:z-30 hover:border-teal-300 hover:shadow-lg dark:border-gray-700 dark:bg-gray-800 dark:hover:border-teal-400 dark:hover:bg-gray-800 dark:hover:shadow-gray-500/30"
               >
-                {CustomIcon ? (
-                  <CustomIcon className="w-8 h-8 md:w-16 md:h-16 dark:text-colorIcon transition-colors duration-300" />
-                ) : (
-                  <FolderIcon className="w-16 h-16 dark:text-colorIcon" />
-                )}
+                <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100 text-gray-700 dark:bg-gray-900 dark:text-gray-300">
+                  {CustomIcon ? <CustomIcon className="h-6 w-6" /> : <FolderIcon className="h-6 w-6" />}
+                </span>
+                <span aria-hidden="true" className="pointer-events-none absolute right-3 top-11 z-0 text-gray-400 dark:text-gray-600">
+                  {CustomIcon ? <CustomIcon className="h-12 w-12" /> : <FolderIcon className="h-12 w-12" />}
+                </span>
 
-                {[1, 4].includes(Number(rol)) && (
-                  <div
-                    className="absolute top-2 right-2"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <ItemMenu
-                      onDelete={() => deleteItemById(folder.id.toString(), "carpetas")}
-                      itemName={folder.name}
-                      itemType="carpetas"
-                      itemId={folder.id.toString()}
-                      nameItemOld={folder.name}
-                      currentIcon={folder.icon ?? null}
-                    />
-                  </div>
-                )}
+                  {[1, 4].includes(Number(rol)) && (
+                    <div
+                    className="absolute right-3 top-3 z-20"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <ItemMenu
+                        onDelete={() => deleteItemById(folder.id.toString(), "carpetas")}
+                        itemName={folder.name}
+                        itemType="carpetas"
+                        itemId={folder.id.toString()}
+                        nameItemOld={folder.name}
+                        currentIcon={folder.icon ?? null}
+                      />
+                    </div>
+                  )}
 
-                <p className="flex flex-wrap text-sm font-bold text-center text-gray-700 dark:text-stone-200">
-                  {folder.name}
+                <p className="relative z-10 max-w-[calc(100%-3.5rem)] break-words text-sm font-medium leading-snug text-gray-900 dark:text-gray-300">{folder.name}</p>
+                <p className={`relative z-10 mt-1 max-w-[calc(100%-3.5rem)] break-words text-xs font-normal ${fileCounts[folder.id.toString()] ? "text-color dark:text-color" : "text-gray-500 dark:text-gray-200"}`}>
+                  {fileCounts[folder.id.toString()] ?? 0} {fileCounts[folder.id.toString()] === 1 ? "archivo" : "archivos"}
                 </p>
               </div>
             );

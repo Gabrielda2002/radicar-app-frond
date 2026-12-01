@@ -5,19 +5,8 @@ import PdfViewer from "@/components/common/PDFViewer/PdfViewer";
 import { useSecureFileAccess } from "../Hooks/useSecureFileAccess";
 import { FileItem } from "../Types/IFileManager";
 import useFileManagerStore from "../Store/useFileManagerStore";
-import { api } from "@/utils/api-config";
 import { toast } from "react-toastify";
-
-const SECURE_FILE_ENDPOINTS: Record<string, { gen: string; sec: string }> = {
-  files: { gen: "files", sec: "secure-file" },
-  soporte: { gen: "soportes", sec: "secure-soporte" },
-};
-
-const getLocalSecureFileUrl = async (id: string, type: "files" | "soporte" = "files") => {
-  const { gen, sec } = SECURE_FILE_ENDPOINTS[type] || SECURE_FILE_ENDPOINTS.files;
-  const { data } = await api.post(`/${gen}/${id}/access-token?action=VIEW`);
-  return `${import.meta.env.VITE_URL_BACKEND}/api/v1/${sec}/${data.token}`;
-};
+import { getSecureFileViewUrl } from "../Services/systemGC.service";
 
 const ICONS: Record<string, string> = {
   "application/pdf": "pdf",
@@ -35,7 +24,7 @@ const FileList: React.FC<{ files: FileItem[] }> = ({ files }) => {
     if (action !== "VIEW") return openSecureFile(file.id, action, type);
     
     try {
-      setPdfUrl(await getLocalSecureFileUrl(file.id, type));
+      setPdfUrl(await getSecureFileViewUrl(file.id, type));
     } catch (error) {
       console.error("Error al obtener la URL del PDF:", error);
       toast.error("No se pudo abrir el documento PDF");
