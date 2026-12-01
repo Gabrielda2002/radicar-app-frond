@@ -19,10 +19,10 @@ import useFileManagerStore from "../Store/useFileManagerStore";
 import { ISearchFileResult, ISearchFolderResult } from "../Types/IFileManager";
 
 export const SECTIONS = [
-  { id: "suh", name: "Sistema Único de Habilitación" },
-  { id: "ci", name: "Centro de Investigación" },
-  { id: "sst", name: "Seguridad y Salud en el Trabajo" },
-  { id: "sgc", name: "Sistema Gestión de Calidad" },
+  { id: "suh", name: "Sistema Único de Habilitación", shortName: "Sis. Único de Habilitación" },
+  { id: "ci", name: "Centro de Investigación", shortName: "Centro de Investigación" },
+  { id: "sst", name: "Seguridad y Salud en el Trabajo", shortName: "SST" },
+  { id: "sgc", name: "Sistema Gestión de Calidad", shortName: "Sis. Gestión de Calidad" },
 ];
 
 const FileManager: React.FC = () => {
@@ -115,6 +115,8 @@ const FileManager: React.FC = () => {
           {SECTIONS.map(sec => (
             <button
               key={sec.id}
+              title={sec.name}
+              aria-label={sec.name}
               className={`shrink-0 border-b-2 px-4 py-3 text-x font-medium transition-colors ${section === sec.id
                 ? "border-blue-400 text-blue-500 dark:border-blue-400 dark:text-blue-400"
                 : "border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white"
@@ -125,7 +127,7 @@ const FileManager: React.FC = () => {
                 setSection(sec.id);
               }}
             >
-              {sec.name}
+              {sec.shortName}
             </button>
           ))}
         </div>
