@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { playTurnoChime, unlockAudio } from "../utils/turnoAudio";
+import {
+  playTurnoChime,
+  startAudioClip,
+  unlockAudio,
+} from "../utils/turnoAudio";
 import { startTurnoSpeech } from "../utils/turnoSpeech";
 
 interface DiagnosticCall {
@@ -125,8 +129,8 @@ export const useTurnoTvAudio = (slug: string) => {
     }
     activeAudio.current = "test";
     setVoiceSteps([]);
-    detachSpeech.current = startTurnoSpeech(
-      "Prueba de voz de la pantalla de turnos de NordVital.",
+    detachSpeech.current = startAudioClip(
+      "/audio/turnos/test-voz.wav",
       (message, finished) => {
         setVoiceSteps((steps) => [...steps, message]);
         if (finished) {

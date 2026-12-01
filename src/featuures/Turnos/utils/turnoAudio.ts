@@ -67,6 +67,82 @@ export const playTurnoChime = (): boolean => {
   }
 };
 
+type ReportClip = (message: string, finished?: boolean) => void;
+
+export const startAudioClip = (url: string, report: ReportClip) => {
+  let stopped = false;
+  let source: AudioBufferSourceNode | undefined;
+  let timeout: number | undefined;
+
+  const stop = () => {
+    stopped = true;
+    window.clearTimeout(timeout);
+    if (source) {
+      source.onended = null;
+      try {
+        source.stop();
+      } catch {
+        // El nodo pudo haber terminado antes de detenerlo.
+      }
+      source.disconnect();
+      source = undefined;
+    }
+  };
+
+  const run = async () => {
+    try {
+      const unlocked = await unlockAudio();
+      if (!unlocked) {
+        report("No se pudo activar el audio del navegador", true);
+        return;
+      }
+
+      report("Clip solicitado");
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`respuesta HTTP ${response.status}`);
+      }
+
+      const data = await response.arrayBuffer();
+      const ctx = getAudioContext();
+      if (!ctx) {
+        throw new Error("AudioContext no disponible");
+      }
+
+      const buffer = await ctx.decodeAudioData(data);
+      if (stopped) return;
+
+      source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.onended = () => {
+        window.clearTimeout(timeout);
+        report("El clip terminó", true);
+      };
+      timeout = window.setTimeout(
+        () => {
+          report("El clip no confirmó el fin", true);
+          stop();
+        },
+        Math.ceil((buffer.duration + 5) * 1000),
+      );
+      source.start();
+      report("Clip iniciado");
+    } catch (error) {
+      if (stopped) return;
+      report(
+        `No se pudo reproducir el clip: ${
+          error instanceof Error ? error.message : "error desconocido"
+        }`,
+        true,
+      );
+    }
+  };
+
+  void run();
+  return stop;
+};
+
 export const vibrateDevice = (
   pattern: number[] = [200, 100, 200, 100, 200],
 ): void => {
