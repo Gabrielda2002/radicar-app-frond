@@ -59,6 +59,9 @@ const TurnoAdminPage = lazy(
 const TurnoServicesPage = lazy(
   () => import("@/featuures/Turnos/Admin/Pages/TurnoServicesPage"),
 );
+const TurnoClassificationsPage = lazy(
+  () => import("@/featuures/Turnos/Admin/Pages/TurnoClassificationsPage"),
+);
 
 const TablePpsActionLines = lazy(() => import("@/featuures/PPS/Page/TablePpsActionLines"));
 const TablePpsGoals = lazy(() => import("@/featuures/PPS/Page/TablePpsGoals"));
@@ -107,7 +110,7 @@ export const configModules: ConfigModule[] = [
     id: "turnos",
     label: "Turnos",
     icon: CalendarClock,
-    rols: [1, 10],
+    rols: [1, 2],
     tables: [
       {
         id: "administracion-turnos",
@@ -115,7 +118,7 @@ export const configModules: ConfigModule[] = [
         description: "Configuración de sedes, enlaces y módulos de turnos",
         icon: CalendarClock,
         component: TurnoAdminPage,
-        rols: [1],
+        rols: [1, 2],
       },
       {
         id: "servicios-turnos",
@@ -124,6 +127,14 @@ export const configModules: ConfigModule[] = [
         icon: Tags,
         component: TurnoServicesPage,
         rols: [1],
+      },
+      {
+        id: "clasificaciones-turnos",
+        label: "Clasificaciones de turnos",
+        description: "Catálogo de trámites y su disponibilidad en la solicitud de turnos",
+        icon: Tags,
+        component: TurnoClassificationsPage,
+        rols: [1, 2],
       },
     ]
   },

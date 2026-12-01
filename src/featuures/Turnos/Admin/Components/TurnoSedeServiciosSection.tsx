@@ -1,19 +1,24 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { toast } from "react-toastify";
 import Button from "@/components/common/Ui/Button";
 import Input from "@/components/common/Ui/Input";
+import ModalDefault from "@/components/common/Ui/ModalDefault";
 import { useStoreTurnoAdmin } from "../store/useStoreTurnoAdmin";
 
 interface TurnoSedeServiciosSectionProps {
   headquarterId: number;
   headquarterName: string;
+  canEdit: boolean;
+  onServicesRemoved: () => void;
 }
 
 const TurnoSedeServiciosSection = ({
   headquarterId,
   headquarterName,
+  canEdit,
+  onServicesRemoved,
 }: TurnoSedeServiciosSectionProps) => {
   const data = useStoreTurnoAdmin((s) => s.data.servicesBySede[headquarterId]);
   const isLoading = useStoreTurnoAdmin((s) => s.servicesLoading[headquarterId]);
@@ -21,9 +26,21 @@ const TurnoSedeServiciosSection = ({
   const error = useStoreTurnoAdmin((s) => s.servicesError[headquarterId]);
   const loadServices = useStoreTurnoAdmin((s) => s.loadServices);
   const saveServices = useStoreTurnoAdmin((s) => s.saveServices);
+  const [pendingRemoval, setPendingRemoval] = useState<number[] | null>(null);
   useEffect(() => {
     void loadServices(headquarterId);
   }, [headquarterId, loadServices]);
+
+  const persist = async (serviceIds: number[], removed: boolean) => {
+    if (!canEdit) return;
+    const result = await saveServices(headquarterId, serviceIds);
+    if (result.ok) {
+      if (removed) onServicesRemoved();
+      toast.success("Servicios de la sede guardados.");
+    } else {
+      toast.error(result.message ?? "No se pudieron guardar los servicios.");
+    }
+  };
 
   const formik = useFormik<{ serviceIds: number[] }>({
     enableReinitialize: true,
@@ -34,10 +51,12 @@ const TurnoSedeServiciosSection = ({
         .required(),
     }),
     onSubmit: async ({ serviceIds }) => {
-      const result = await saveServices(headquarterId, serviceIds);
-      if (result.ok) toast.success("Servicios de la sede guardados.");
-      else
-        toast.error(result.message ?? "No se pudieron guardar los servicios.");
+      if (!canEdit) return;
+      if (data?.assignedServiceIds.some((id) => !serviceIds.includes(id))) {
+        setPendingRemoval(serviceIds);
+      } else {
+        await persist(serviceIds, false);
+      }
     },
   });
   const busy = isLoading || isSaving || formik.isSubmitting;
@@ -91,7 +110,7 @@ const TurnoSedeServiciosSection = ({
                     ", ",
                   )}${inactiveIds.length ? ` · ${inactiveIds.length} asignaciones inactivas` : ""}`}
           </p>
-          <fieldset disabled={busy} className="space-y-2">
+          {canEdit ? <fieldset disabled={busy} className="space-y-2">
             <legend className="mb-2 font-medium">Selección para guardar</legend>
             {data.services.length === 0 ? (
               <p>No hay servicios activos disponibles para asignar.</p>
@@ -123,19 +142,34 @@ const TurnoSedeServiciosSection = ({
                 para guardar)
               </label>
             ))}
-          </fieldset>
-          <p className="text-sm text-slate-500 dark:text-gray-400">
+          </fieldset> : null}
+          {canEdit ? <p className="text-sm text-slate-500 dark:text-gray-400">
             Los cambios de selección solo serán vigentes después de guardar. Una
             selección vacía retira todas las asignaciones.
-          </p>
-          <Button
+          </p> : null}
+          {canEdit ? <Button
             type="submit"
             isLoading={isSaving || formik.isSubmitting}
             disabled={busy}
           >
             Guardar servicios
-          </Button>
+          </Button> : null}
         </form>
+      ) : null}
+      {canEdit && pendingRemoval ? (
+        <ModalDefault
+          isOpen
+          onClose={() => { if (!isSaving) setPendingRemoval(null); }}
+          size="sm"
+          title="Confirmar retiro de servicios"
+          footerVariant="form"
+          submitText="Retirar y guardar"
+          showSubmitButton
+          isSubmitting={isSaving}
+          funtionClick={() => void persist(pendingRemoval, true).finally(() => setPendingRemoval(null))}
+        >
+          <p>Se eliminarán las ofertas y horarios por piso de los servicios retirados. Los demás servicios conservarán su configuración.</p>
+        </ModalDefault>
       ) : null}
     </section>
   );

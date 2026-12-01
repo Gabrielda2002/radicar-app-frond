@@ -7,10 +7,45 @@ import type {
   ITurnoModuloUpdate,
   ITurnoSedeServicios,
   ITurnoServiceAdmin,
+  ITurnoFloorAdmin,
+  ITurnoFloorOffer,
+  TurnoFloorOfferInput,
+  ITurnoClassificationAdmin,
 } from "@/models/ITurnoAdmin";
 import { getTurnoError } from "../../services/turnos.service";
 
 export const TURNO_SERVICE_ENDPOINT = "turnos/admin/servicios";
+const FLOOR_ENDPOINT = "/turnos/admin/pisos";
+const CLASSIFICATION_ENDPOINT = "/turnos/admin/clasificaciones";
+
+export const fetchTurnoFloors = async (headquarterId: number) =>
+  (await api.get<ITurnoFloorAdmin[]>(FLOOR_ENDPOINT, { params: { headquarterId } })).data;
+
+export const saveTurnoFloor = (input: Omit<ITurnoFloorAdmin, "id">, id?: number) => {
+  const { headquarterId, ...fields } = input;
+  return id === undefined
+    ? api.post(FLOOR_ENDPOINT, { headquarterId, ...fields })
+    : api.put(`${FLOOR_ENDPOINT}/${id}`, fields);
+};
+
+export const deleteTurnoFloor = (id: number) => api.delete(`${FLOOR_ENDPOINT}/${id}`);
+
+export const fetchTurnoFloorOffers = async (id: number) =>
+  (await api.get<{ services: ITurnoFloorOffer[] }>(`${FLOOR_ENDPOINT}/${id}/servicios`)).data.services;
+
+export const saveTurnoFloorOffers = (id: number, services: TurnoFloorOfferInput[]) =>
+  api.put(`${FLOOR_ENDPOINT}/${id}/servicios`, { services });
+
+export const fetchTurnoClassifications = async () =>
+  (await api.get<ITurnoClassificationAdmin[]>(CLASSIFICATION_ENDPOINT)).data;
+
+export const createTurnoClassification = (input: Omit<ITurnoClassificationAdmin, "id">) =>
+  api.post(CLASSIFICATION_ENDPOINT, input);
+
+export const updateTurnoClassification = (id: number, input: Partial<Pick<ITurnoClassificationAdmin, "name" | "isActive">>) =>
+  api.put(`${CLASSIFICATION_ENDPOINT}/${id}`, input);
+
+export const deleteTurnoClassification = (id: number) => api.delete(`${CLASSIFICATION_ENDPOINT}/${id}`);
 
 export const fetchTurnoServices = async (): Promise<ITurnoServiceAdmin[]> => {
   const { data } = await api.get<ITurnoServiceAdmin[]>(`/${TURNO_SERVICE_ENDPOINT}`);

@@ -11,20 +11,25 @@ import {
 } from "@/components/common/ReusableTable";
 import Button from "@/components/common/Ui/Button";
 import Input from "@/components/common/Ui/Input";
+import Select from "@/components/common/Ui/Select";
 import Modal from "@/components/common/Ui/Modal";
 import ModalBody from "@/components/common/Ui/ModalBody";
+import ModalHeader from "@/components/common/Ui/ModalHeader";
 import LoadingSpinner from "@/components/common/LoadingSpinner/LoadingSpinner";
 import type { ITurnoModuloAdmin } from "@/models/ITurnoAdmin";
 import { useStoreTurnoAdmin } from "../store/useStoreTurnoAdmin";
+import { useStoreTurnoFloors } from "../store/useStoreTurnoFloors";
 
 interface TurnoModulosSectionProps {
   headquarterId: number;
   headquarterName: string;
+  canEdit: boolean;
 }
 
 interface IModuloFormValues {
   code: string;
   name: string;
+  floorId: string;
 }
 
 const EMPTY_MODULOS: ITurnoModuloAdmin[] = [];
@@ -40,11 +45,13 @@ const moduloSchema = Yup.object({
     .min(2, "El nombre debe tener al menos 2 caracteres")
     .max(100, "El nombre debe tener máximo 100 caracteres")
     .required("El nombre es requerido"),
+  floorId: Yup.string().defined(),
 });
 
 const TurnoModulosSection = ({
   headquarterId,
   headquarterName,
+  canEdit,
 }: TurnoModulosSectionProps) => {
   const modulos = useStoreTurnoAdmin(
     (state) => state.data.modulosBySede[headquarterId] ?? EMPTY_MODULOS,
@@ -63,6 +70,10 @@ const TurnoModulosSection = ({
   const [editing, setEditing] = useState<ITurnoModuloAdmin | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const active = useRef(true);
+  const floorSnapshot = useStoreTurnoFloors(
+    (state) => state.floors[headquarterId],
+  );
+  const floors = floorSnapshot?.data;
 
   useEffect(() => {
     active.current = true;
@@ -83,7 +94,7 @@ const TurnoModulosSection = ({
       {
         key: "code",
         header: "Código",
-        size: "sm",
+        size: "xs",
         accessor: (item) => item.code,
       },
       {
@@ -93,9 +104,19 @@ const TurnoModulosSection = ({
         accessor: (item) => item.name,
       },
       {
+        key: "floorId",
+        header: "Piso",
+        size: "md" as const,
+        render: (item) =>
+          item.floorId == null
+            ? "Sin piso"
+            : (floors?.find(({ id }) => id === item.floorId)?.name ??
+              `Piso #${item.floorId}`),
+      },
+      {
         key: "isActive",
         header: "Estado",
-        size: "sm",
+        size: "xs",
         render: (item) => (
           <span
             className={
@@ -108,8 +129,43 @@ const TurnoModulosSection = ({
           </span>
         ),
       },
+      {
+        key: "actions",
+        size: "sm" as const,
+        header: "Acciones",
+        render: (item) => (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={
+                !floors ||
+                floorSnapshot?.isLoading ||
+                Boolean(floorSnapshot?.error)
+              }
+              onClick={() => {
+                setEditing(item);
+                setIsFormOpen(true);
+              }}
+              icon={<Pencil className="h-4 w-4" aria-hidden="true" />}
+            >
+              Editar
+            </Button>
+            <Button
+              type="button"
+              variant={item.isActive ? "danger" : "success"}
+              size="sm"
+              disabled={isMutating}
+              onClick={() => void handleToggleActive(item)}
+            >
+              {item.isActive ? "Desactivar" : "Reactivar"}
+            </Button>
+          </div>
+        ),
+      },
     ],
-    [],
+    [floors],
   );
 
   const formik = useFormik<IModuloFormValues>({
@@ -117,12 +173,31 @@ const TurnoModulosSection = ({
     initialValues: {
       code: editing?.code ?? "",
       name: editing?.name ?? "",
+      floorId: editing?.floorId == null ? "" : String(editing.floorId),
     },
     validationSchema: moduloSchema,
     onSubmit: async (values) => {
+      if (
+        !canEdit ||
+        !floors ||
+        floorSnapshot?.isLoading ||
+        floorSnapshot?.error
+      )
+        return;
+      if (
+        values.floorId &&
+        !floors.some(({ id }) => String(id) === values.floorId)
+      ) {
+        void formik.setFieldTouched("floorId", true, false);
+        formik.setFieldError("floorId", "Selecciona un piso de esta sede.");
+        return;
+      }
       const input = {
         code: values.code.trim().toUpperCase(),
         name: values.name.trim(),
+        ...(editing && String(editing.floorId ?? "") === values.floorId
+          ? {}
+          : { floorId: values.floorId ? Number(values.floorId) : null }),
       };
       const result = editing
         ? await updateModulo(editing.id, input)
@@ -140,7 +215,7 @@ const TurnoModulosSection = ({
   });
 
   const openCreateForm = () => {
-    formik.resetForm({ values: { code: "", name: "" } });
+    formik.resetForm({ values: { code: "", name: "", floorId: "" } });
     setEditing(null);
     setIsFormOpen(true);
   };
@@ -152,6 +227,7 @@ const TurnoModulosSection = ({
   };
 
   const handleToggleActive = async (modulo: ITurnoModuloAdmin) => {
+    if (!canEdit) return;
     const result = await updateModulo(modulo.id, {
       isActive: !modulo.isActive,
     });
@@ -175,13 +251,20 @@ const TurnoModulosSection = ({
             Sede: {headquarterName}. Los módulos inactivos permanecen visibles.
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={openCreateForm}
-          icon={<Plus className="h-4 w-4" aria-hidden="true" />}
-        >
-          Agregar módulo
-        </Button>
+        {canEdit ? (
+          <Button
+            type="button"
+            disabled={
+              !floors ||
+              floorSnapshot?.isLoading ||
+              Boolean(floorSnapshot?.error)
+            }
+            onClick={openCreateForm}
+            icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+          >
+            Agregar módulo
+          </Button>
+        ) : null}
       </div>
 
       {error ? (
@@ -220,50 +303,25 @@ const TurnoModulosSection = ({
             getRowKey={(item) => item.id}
             loading={isLoading}
             emptyMessage="Esta sede todavía no tiene módulos de atención. Agrega el primero para comenzar."
-            renderActions={(item) => (
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setEditing(item);
-                    setIsFormOpen(true);
-                  }}
-                  icon={<Pencil className="h-4 w-4" aria-hidden="true" />}
-                >
-                  Editar
-                </Button>
-                <Button
-                  type="button"
-                  variant={item.isActive ? "danger" : "success"}
-                  size="sm"
-                  disabled={isMutating}
-                  onClick={() => void handleToggleActive(item)}
-                >
-                  {item.isActive ? "Desactivar" : "Reactivar"}
-                </Button>
-              </div>
-            )}
           />
         </DataTableContainer>
       )}
 
-      <Modal isOpen={isFormOpen} onClose={closeForm} size="md">
+      <Modal isOpen={canEdit && isFormOpen} onClose={closeForm} size="md">
+        <ModalHeader
+          title={editing ? "Editar módulo" : "Nuevo módulo"}
+          onClose={closeForm}
+          showCloseButton={!isMutating}
+        />
         <ModalBody>
           <form
             onSubmit={formik.handleSubmit}
             noValidate
             className="space-y-5 p-6"
           >
-            <div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-                {editing ? "Editar módulo" : "Nuevo módulo"}
-              </h3>
-              <p className="text-sm text-slate-500 dark:text-gray-400">
-                {headquarterName}
-              </p>
-            </div>
+            <p className="text-sm text-slate-500 dark:text-gray-400">
+              {headquarterName}
+            </p>
             {error ? (
               <p
                 role="alert"
@@ -297,6 +355,28 @@ const TurnoModulosSection = ({
               touched={formik.touched.name}
               error={formik.errors.name}
             />
+            <div>
+              <label
+                htmlFor="turno-modulo-floor"
+                className="block text-sm font-medium"
+              >
+                Piso asignado
+              </label>
+              <Select
+                id="turno-modulo-floor"
+                name="floorId"
+                options={(floors ?? []).map(({ id, name }) => ({
+                  value: id,
+                  label: name,
+                }))}
+                placeholder="Sin piso"
+                value={formik.values.floorId}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                touched={formik.touched.floorId}
+                error={formik.errors.floorId}
+              />
+            </div>
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
               <Button
                 type="button"

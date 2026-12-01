@@ -7,6 +7,7 @@ export interface ITurnoSedeConfigAdmin {
   longitude: number;
   geoRadiusMeters: number;
   isEnabled: boolean;
+  isFloorRoutingEnabled: boolean;
   averageServiceMinutes: number;
   updatedAt: string;
 }
@@ -18,6 +19,7 @@ export interface ITurnoSedeConfigInput {
   longitude: number;
   geoRadiusMeters: number;
   isEnabled: boolean;
+  isFloorRoutingEnabled: boolean;
   averageServiceMinutes: number;
 }
 
@@ -28,18 +30,44 @@ export interface ITurnoModuloAdmin {
   code: string;
   name: string;
   isActive: boolean;
+  floorId: number | null;
 }
 
 export interface ITurnoModuloInput {
   headquarterId: number;
   code: string;
   name: string;
+  floorId?: number | null;
 }
 
 export interface ITurnoModuloUpdate {
   code?: string;
   name?: string;
   isActive?: boolean;
+  floorId?: number | null;
+}
+
+export interface ITurnoFloorAdmin {
+  id: number;
+  headquarterId: number;
+  code: string;
+  name: string;
+}
+
+export interface ITurnoFloorOffer {
+  serviceId: number;
+  serviceName: string;
+  opensAt: string | null;
+  closesAt: string | null;
+}
+
+export type TurnoFloorOfferInput = Omit<ITurnoFloorOffer, "serviceName">;
+
+export interface ITurnoClassificationAdmin {
+  id: number;
+  code: string;
+  name: string;
+  isActive: boolean;
 }
 
 export interface ITurnoSedeServicios {

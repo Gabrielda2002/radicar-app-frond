@@ -19,6 +19,7 @@ import TurnoSedePickerModal, {
 } from "../Components/TurnoSedePickerModal";
 import TurnoModulosSection from "../Components/TurnoModulosSection";
 import TurnoSedeServiciosSection from "../Components/TurnoSedeServiciosSection";
+import TurnoFloorsSection from "../Components/TurnoFloorsSection";
 
 interface ISelectedSede {
   headquarterId: number;
@@ -30,6 +31,8 @@ const ADMIN_ROLE = 1;
 const TurnoAdminPage = () => {
   const { rol } = useAuth();
   const userRole = Number(rol);
+  const canEdit = userRole === ADMIN_ROLE;
+  const canRead = canEdit || userRole === 2;
 
   const sedes = useStoreTurnoAdmin((state) => state.data.sedes);
   const error = useStoreTurnoAdmin((state) => state.error);
@@ -42,11 +45,14 @@ const TurnoAdminPage = () => {
 
   const [selected, setSelected] = useState<ISelectedSede | null>(null);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [offersRevisions, setOffersRevisions] = useState<
+    Record<number, number>
+  >({});
 
   useEffect(() => {
-    void loadSedes();
-    void getHeadquarters();
-  }, [loadSedes, getHeadquarters]);
+    if (canRead) void loadSedes();
+    if (canEdit) void getHeadquarters();
+  }, [canEdit, canRead, loadSedes, getHeadquarters]);
 
   const availableSedes = useMemo<ITurnoSedeOption[]>(
     () =>
@@ -63,8 +69,8 @@ const TurnoAdminPage = () => {
     () =>
       selected
         ? (sedes.find(
-          (sede) => sede.headquarterId === selected.headquarterId,
-        ) ?? null)
+            (sede) => sede.headquarterId === selected.headquarterId,
+          ) ?? null)
         : null,
     [selected, sedes],
   );
@@ -100,6 +106,11 @@ const TurnoAdminPage = () => {
         ),
     },
     {
+      key: "isFloorRoutingEnabled",
+      header: "Enrutamiento",
+      render: (item) => (item.isFloorRoutingEnabled ? "Por pisos" : "Por sede"),
+    },
+    {
       key: "location",
       header: "Ubicación",
       size: "md",
@@ -119,7 +130,7 @@ const TurnoAdminPage = () => {
     },
   ];
 
-  if (userRole !== ADMIN_ROLE)
+  if (!canRead)
     return (
       <p className="p-6 text-center text-slate-600 dark:text-gray-300">
         No tienes permisos para administrar la configuración de turnos.
@@ -133,7 +144,9 @@ const TurnoAdminPage = () => {
           Administración de turnos
         </h2>
         <p className="text-sm text-slate-500 dark:text-gray-400">
-          Configura las sedes que ofrecen turnos y sus enlaces públicos.
+          {canEdit
+            ? "Configura pisos, servicios, módulos y enlaces públicos por sede."
+            : "Consulta la configuración de turnos por sede · Solo lectura"}
         </p>
       </div>
 
@@ -156,13 +169,15 @@ const TurnoAdminPage = () => {
           totalPages={tableState.totalPages}
           onPageChange={tableState.paginate}
           headerActions={
-            <Button
-              type="button"
-              onClick={() => setIsPickerOpen(true)}
-              icon={<Plus className="h-4 w-4" aria-hidden="true" />}
-            >
-              Agregar sede
-            </Button>
+            canEdit ? (
+              <Button
+                type="button"
+                onClick={() => setIsPickerOpen(true)}
+                icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+              >
+                Agregar sede
+              </Button>
+            ) : undefined
           }
         >
           <DataTable
@@ -184,9 +199,7 @@ const TurnoAdminPage = () => {
                   })
                 }
                 icon={<Pencil className="h-4 w-4" aria-hidden="true" />}
-              >
-                Editar
-              </Button>
+              />
             )}
           />
         </DataTableContainer>
@@ -194,23 +207,60 @@ const TurnoAdminPage = () => {
 
       {selected ? (
         <div className="space-y-6">
-          <TurnoSedeForm
-            headquarterId={selected.headquarterId}
-            headquarterName={selected.headquarterName}
-            initial={selectedConfig}
-            otherSedes={sedes.filter(
-              (sede) => sede.headquarterId !== selected.headquarterId,
-            )}
-            onSaved={() => undefined}
-            onCancel={() => setSelected(null)}
-          />
+          {canEdit ? (
+            <TurnoSedeForm
+              key={selected.headquarterId}
+              headquarterId={selected.headquarterId}
+              headquarterName={selected.headquarterName}
+              initial={selectedConfig}
+              otherSedes={sedes.filter(
+                (sede) => sede.headquarterId !== selected.headquarterId,
+              )}
+              onSaved={() => undefined}
+              onCancel={() => setSelected(null)}
+            />
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-lg font-semibold">
+                {selected.headquarterName}
+              </h3>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setSelected(null)}
+              >
+                Cerrar consulta
+              </Button>
+            </div>
+          )}
           {selectedConfig ? (
-            <TurnoPublicLinks slug={selectedConfig.slug} />
+            <TurnoPublicLinks
+              key={selected.headquarterId}
+              slug={selectedConfig.slug}
+              headquarterId={selected.headquarterId}
+              isFloorRoutingEnabled={selectedConfig.isFloorRoutingEnabled}
+            />
           ) : null}
           {selectedConfig ? (
             <TurnoSedeServiciosSection
               key={`services-${selected.headquarterId}`}
               {...selected}
+              canEdit={canEdit}
+              onServicesRemoved={() =>
+                setOffersRevisions((revisions) => ({
+                  ...revisions,
+                  [selected.headquarterId]:
+                    (revisions[selected.headquarterId] ?? 0) + 1,
+                }))
+              }
+            />
+          ) : null}
+          {selectedConfig ? (
+            <TurnoFloorsSection
+              key={`floors-${selected.headquarterId}`}
+              headquarterId={selected.headquarterId}
+              canEdit={canEdit}
+              revision={offersRevisions[selected.headquarterId] ?? 0}
             />
           ) : null}
           {selectedConfig ? (
@@ -218,13 +268,14 @@ const TurnoAdminPage = () => {
               key={selected.headquarterId}
               headquarterId={selected.headquarterId}
               headquarterName={selected.headquarterName}
+              canEdit={canEdit}
             />
           ) : null}
         </div>
       ) : null}
 
       <TurnoSedePickerModal
-        isOpen={isPickerOpen}
+        isOpen={canEdit && isPickerOpen}
         onClose={() => setIsPickerOpen(false)}
         sedes={availableSedes}
         onSelect={(sede) => {

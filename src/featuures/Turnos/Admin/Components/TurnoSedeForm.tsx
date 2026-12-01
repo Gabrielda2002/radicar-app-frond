@@ -15,6 +15,7 @@ interface ITurnoSedeFormValues {
   geoRadiusMeters: string;
   averageServiceMinutes: string;
   isEnabled: boolean;
+  isFloorRoutingEnabled: boolean;
 }
 
 interface TurnoSedeFormProps {
@@ -80,6 +81,7 @@ const TurnoSedeForm = ({
         ? String(initial.averageServiceMinutes)
         : "10",
       isEnabled: initial ? initial.isEnabled : true,
+      isFloorRoutingEnabled: initial?.isFloorRoutingEnabled ?? false,
     },
     validationSchema: sedeSchema,
     onSubmit: async (values, helpers) => {
@@ -101,6 +103,7 @@ const TurnoSedeForm = ({
         longitude: Number(values.longitude),
         geoRadiusMeters: Number(values.geoRadiusMeters),
         isEnabled: values.isEnabled,
+        isFloorRoutingEnabled: values.isFloorRoutingEnabled,
         averageServiceMinutes: Number(values.averageServiceMinutes),
       });
       if (!result.ok) {
@@ -246,6 +249,17 @@ const TurnoSedeForm = ({
             checked={formik.values.isEnabled}
             onChange={formik.handleChange}
             onBlur={formik.handleBlur}
+          />
+          <Input
+            name="isFloorRoutingEnabled"
+            type="checkbox"
+            variant="checkbox"
+            label="Enrutamiento por pisos"
+            aria-label="Enrutamiento por pisos"
+            checked={formik.values.isFloorRoutingEnabled}
+            disabled={!initial}
+            onChange={formik.handleChange}
+            helpText="Primero configura los pisos, sus servicios y los módulos activos. Desactivar no borra esa configuración."
           />
         </div>
 

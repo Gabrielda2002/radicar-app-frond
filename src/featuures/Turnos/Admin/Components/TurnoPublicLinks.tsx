@@ -1,34 +1,44 @@
 import { Copy, Link2, MonitorSmartphone } from "lucide-react";
+import { useState } from "react";
 import { toast } from "react-toastify";
 import Button from "@/components/common/Ui/Button";
 import Input from "@/components/common/Ui/Input";
+import Select from "@/components/common/Ui/Select";
+import { useStoreTurnoFloors } from "../store/useStoreTurnoFloors";
 
 interface TurnoPublicLinksProps {
   slug: string;
+  headquarterId: number;
+  isFloorRoutingEnabled: boolean;
 }
 
-const TurnoPublicLinks = ({ slug }: TurnoPublicLinksProps) => {
+const TurnoPublicLinks = ({ slug, headquarterId, isFloorRoutingEnabled }: TurnoPublicLinksProps) => {
   const origin = window.location.origin;
+  const [selectedId, setSelectedId] = useState("");
+  const floors = useStoreTurnoFloors((state) => state.floors[headquarterId]?.data);
+  const floor = floors?.find(({ id }) => String(id) === selectedId);
+  const tvQuery = isFloorRoutingEnabled && floor ? `?floorId=${floor.id}` : "";
+  const encodedSlug = encodeURIComponent(slug);
   const links = [
     {
       key: "request",
       label: "Solicitud de turno",
       description: "Enlace público para que el paciente solicite su turno.",
-      url: `${origin}/turnos/sede/${slug}`,
+      url: `${origin}/turnos/sede/${encodedSlug}`,
     },
     {
       key: "tv",
       label: "Pantalla de sala",
       description: "Enlace público para mostrar los turnos llamados.",
-      url: `${origin}/turnos/tv/${slug}`,
+      url: `${origin}/turnos/tv/${encodedSlug}${tvQuery}`,
     },
     {
       key: "tv-lite",
       label: "Pantalla de sala Lite",
       description: "Versión compatible con navegadores de televisores antiguos.",
-      url: `${origin}/turnos/tv-lite/${slug}`,
+      url: `${origin}/turnos/tv-lite/${encodedSlug}${tvQuery}`,
     },
-  ];
+  ].filter(({ key }) => key === "request" || !isFloorRoutingEnabled || floor);
 
   const handleCopy = async (label: string, url: string) => {
     try {
@@ -52,6 +62,12 @@ const TurnoPublicLinks = ({ slug }: TurnoPublicLinksProps) => {
           Enlaces públicos de la sede
         </h3>
       </div>
+      {isFloorRoutingEnabled ? (
+        <div className="space-y-1">
+          <label htmlFor="turno-tv-floor" className="text-sm font-medium">Piso de la pantalla</label>
+          <Select id="turno-tv-floor" options={(floors ?? []).map(({ id, name }) => ({ value: id, label: name }))} placeholder="Selecciona un piso para ver sus enlaces de TV" value={floor ? selectedId : ""} onChange={(event) => setSelectedId(event.target.value)} />
+        </div>
+      ) : null}
       {links.map((link) => (
         <div key={link.key} className="space-y-2">
           <p className="text-sm font-medium text-slate-700 dark:text-gray-200">
