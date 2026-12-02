@@ -87,7 +87,6 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
         // Recuperar primero evita repetir una emisión cuya respuesta se haya perdido.
         const current = await verifyTurnoPatient({
           documentNumber: request.documentNumber,
-          documentType: request.documentTypeId,
         });
         if (get().version !== version) return null;
         const result = current.activeTurn

@@ -34,7 +34,6 @@ export interface ITurnoSedeConfig {
 
 export interface ITurnoIdentity {
   documentNumber: string;
-  documentType: number;
 }
 
 export interface ITurnoPatient {

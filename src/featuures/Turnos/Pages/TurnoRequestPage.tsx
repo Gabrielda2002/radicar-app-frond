@@ -30,7 +30,7 @@ const steps = [
 ];
 const titles = [
   "Ingresa tu documento.",
-  "Confirma tus datos.",
+  "Completa tus datos.",
   "¿Qué trámite vas a realizar?",
   "¿Qué servicio necesitas?",
   "¿Requieres atención prioritaria?",
@@ -58,7 +58,6 @@ const TurnoRequestContent = ({
     clearVerification,
     activeTicket,
   } = useTurnoRequestForm(slug, config);
-  const verification = useStoreTurnoRequest((state) => state.data.verification);
   const error = useStoreTurnoRequest((state) => state.error);
   const isLoading = useStoreTurnoRequest((state) => state.isLoading);
   const load = useStoreTurnoRequest((state) => state.load);
@@ -167,13 +166,12 @@ const TurnoRequestContent = ({
                 {step === 0 ? (
                   <TurnoIdentityFields
                     formik={formik}
-                    documentTypes={config.documentTypes}
                     onIdentityChange={clearVerification}
                   />
                 ) : step === 1 ? (
                   <TurnoDetailsFields
                     formik={formik}
-                    isExistingPatient={verification?.exists === true}
+                    documentTypes={config.documentTypes}
                   />
                 ) : step === 2 ? (
                   <TurnoClassificationSelection

@@ -1,19 +1,16 @@
 import { useState, type ChangeEvent } from "react";
 import type { FormikProps } from "formik";
 import { IdCard } from "lucide-react";
-import Select from "@/components/common/Ui/Select";
-import type { ITurnoOption, ITurnoRequestForm } from "@/models/ITurnos";
+import type { ITurnoRequestForm } from "@/models/ITurnos";
 import TurnoKeyboardField from "./TurnoKeyboardField";
 
 interface TurnoIdentityFieldsProps {
   formik: FormikProps<ITurnoRequestForm>;
-  documentTypes: ITurnoOption[];
   onIdentityChange: () => void;
 }
 
 const TurnoIdentityFields = ({
   formik,
-  documentTypes,
   onIdentityChange,
 }: TurnoIdentityFieldsProps) => {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -25,22 +22,6 @@ const TurnoIdentityFields = ({
   };
   return (
     <div className="space-y-5">
-      <Select
-        name="documentTypeId"
-        label="Tipo de documento"
-        aria-label="Tipo de documento"
-        required
-        options={documentTypes.map((type) => ({
-          value: type.id,
-          label: type.name,
-        }))}
-        value={formik.values.documentTypeId}
-        onChange={handleChange}
-        onBlur={formik.handleBlur}
-        touched={formik.touched.documentTypeId}
-        error={formik.errors.documentTypeId}
-        selectSize="lg"
-      />
       <TurnoKeyboardField
         keyboard="numeric"
         open={keyboardOpen}

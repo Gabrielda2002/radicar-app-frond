@@ -7,7 +7,6 @@ import { getTurnoError } from "../services/turnos.service";
 import { useStoreTurnoRequest } from "../store/useStoreTurnoRequest";
 
 const identitySchema = Yup.object({
-  documentTypeId: Yup.string().required("Selecciona un tipo de documento"),
   documentNumber: Yup.string()
     .trim()
     .matches(/^\d+$/, "Ingresa solo números")
@@ -17,6 +16,7 @@ const identitySchema = Yup.object({
 });
 
 const detailsSchema = Yup.object({
+  documentTypeId: Yup.string().required("Selecciona un tipo de documento"),
   name: Yup.string()
     .trim()
     .min(3, "Ingresa tu nombre completo")
@@ -89,6 +89,9 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
   const active = useRef(true);
   const verify = useStoreTurnoRequest((state) => state.verify);
   const submit = useStoreTurnoRequest((state) => state.submit);
+  const isExistingPatient = useStoreTurnoRequest(
+    (state) => state.data.verification?.exists === true,
+  );
   const clearVerification = useStoreTurnoRequest(
     (state) => state.clearVerification,
   );
@@ -105,23 +108,24 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
   ) => {
     const result = await verify({
       documentNumber: values.documentNumber.trim(),
-      documentType: Number(values.documentTypeId),
     });
     if (!result || !active.current) return;
     if (result.activeTurn) {
       setActiveTicket(result.activeTurn);
       return;
     }
+    const patient = result.exists ? result.patient : null;
     await helpers.setValues(
       {
         ...values,
-        name: result.patient?.fullName ?? "",
-        phoneNumber: result.patient?.phoneNumber ?? "",
+        documentTypeId: patient ? String(patient.documentTypeId) : "",
+        name: patient?.fullName ?? "",
+        phoneNumber: patient?.phoneNumber ?? "",
       },
       false,
     );
     helpers.setTouched({});
-    setStep(1);
+    setStep(patient ? 2 : 1);
   };
 
   const issue = async (values: ITurnoRequestForm) => {
@@ -227,6 +231,7 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
     formik.setTouched({});
     setStep((current) => {
       if (current === 4 && !requiresServiceSelection) return 2;
+      if (current === 2 && isExistingPatient) return 0;
       return Math.max(0, current - 1);
     });
   };
