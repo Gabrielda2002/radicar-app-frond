@@ -147,8 +147,10 @@ const TurnoAtencionPage = () => {
                 Sesión activa
               </p>
               <h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-                {data.session?.modulo.code} · {data.session?.modulo.name} -{" "}
-                {data.session?.modulo.floor.name}
+                {data.session?.modulo.code} · {data.session?.modulo.name}
+                {data.session?.modulo.floor
+                  ? ` - ${data.session.modulo.floor.name}`
+                  : ""}
               </h2>
               <p className="mt-1 text-sm">
                 {activeModule

@@ -12,8 +12,8 @@ export interface ITurnoAtencionModule {
   headquarterName: string;
   code: string;
   name: string;
-  floorId: number;
-  floor: FloorType;
+  floorId: number | null;
+  floor: FloorType | null;
   isAvailable: boolean;
 }
 
@@ -82,7 +82,7 @@ export interface ITurnoAtencionState {
       code: string;
       name: string;
       floorId: number | null;
-      floor: FloorType;
+      floor: FloorType | null;
     };
     services: ITurnoAtencionService[];
   } | null;

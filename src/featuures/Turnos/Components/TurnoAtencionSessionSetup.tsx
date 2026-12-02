@@ -82,7 +82,7 @@ const TurnoAtencionSessionSetup = () => {
           aria-label="Módulo de atención"
           options={options.modules.map((module) => ({
             value: module.id,
-            label: `${module.headquarterName} · ${module.code} — ${module.name} - ${module.floor.name}${module.isAvailable ? "" : " (Ocupado)"}`,
+            label: `${module.headquarterName} · ${module.code} — ${module.name}${module.floor ? ` - ${module.floor.name}` : ""}${module.isAvailable ? "" : " (Ocupado)"}`,
             disabled: !module.isAvailable,
           }))}
           value={moduleId}
