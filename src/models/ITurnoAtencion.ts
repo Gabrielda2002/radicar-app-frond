@@ -1,4 +1,9 @@
-import type { ITurnoClassification, ITurnoFloor, TurnoPriorityType, TurnoStatusType } from "./ITurnos";
+import type {
+  ITurnoClassification,
+  ITurnoFloor,
+  TurnoPriorityType,
+  TurnoStatusType,
+} from "./ITurnos";
 
 export interface ITurnoAtencionModule {
   id: number;
@@ -7,6 +12,8 @@ export interface ITurnoAtencionModule {
   headquarterName: string;
   code: string;
   name: string;
+  floorId: number;
+  floor: FloorType;
   isAvailable: boolean;
 }
 
@@ -59,12 +66,24 @@ export interface ITurnoAtencionActiveTurn {
   startedAt: string | null;
 }
 
+type FloorType = {
+  id: number;
+  code: string;
+  name: string;
+};
+
 export interface ITurnoAtencionState {
   hasActiveSession: boolean;
   session: {
     id: number;
     startedAt: string;
-    modulo: { id: number; code: string; name: string; floorId: number | null };
+    modulo: {
+      id: number;
+      code: string;
+      name: string;
+      floorId: number | null;
+      floor: FloorType;
+    };
     services: ITurnoAtencionService[];
   } | null;
   activeTurn: ITurnoAtencionActiveTurn | null;
@@ -74,15 +93,41 @@ export interface ITurnoAtencionState {
   callHistory: ITurnoAtencionCallHistory[];
 }
 
-type ActionTurnType = Pick<ITurnoAtencionActiveTurn, "id" | "ticketCode" | "status">;
+type ActionTurnType = Pick<
+  ITurnoAtencionActiveTurn,
+  "id" | "ticketCode" | "status"
+>;
 
 export type TurnoAtencionActionResponseType = { message: string } & (
-  | { action: "LLAMAR"; turno: (ActionTurnType &
-      Pick<ITurnoAtencionActiveTurn, "priority" | "callCount" | "calledAt"> &
-      { ticketToken: string; patientName: string; serviceName: string }) | null }
+  | {
+      action: "LLAMAR";
+      turno:
+        | (ActionTurnType &
+            Pick<
+              ITurnoAtencionActiveTurn,
+              "priority" | "callCount" | "calledAt"
+            > & {
+              ticketToken: string;
+              patientName: string;
+              serviceName: string;
+            })
+        | null;
+    }
   | { action: "RELLAMAR"; turno: ActionTurnType & { callCount: number } }
-  | { action: "INICIAR"; turno: ActionTurnType & { startedAt: string; patient: Required<ITurnoAtencionActiveTurn["patient"]> } }
+  | {
+      action: "INICIAR";
+      turno: ActionTurnType & {
+        startedAt: string;
+        patient: Required<ITurnoAtencionActiveTurn["patient"]>;
+      };
+    }
   | { action: "FINALIZAR"; turno: ActionTurnType & { finishedAt: string } }
-  | { action: "TRANSFERIR"; turno: ActionTurnType & { newServiceId: number; floor: ITurnoFloor | null } }
+  | {
+      action: "TRANSFERIR";
+      turno: ActionTurnType & {
+        newServiceId: number;
+        floor: ITurnoFloor | null;
+      };
+    }
   | { action: "NO_ASISTIO" | "CANCELAR"; turno: ActionTurnType }
 );

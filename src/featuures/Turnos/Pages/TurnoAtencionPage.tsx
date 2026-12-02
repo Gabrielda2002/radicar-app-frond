@@ -7,7 +7,10 @@ import Select from "@/components/common/Ui/Select";
 import { useStoreTurnoAtencion } from "../store/useStoreTurnoAtencion";
 import type { ITurnoAtencionActiveTurn } from "@/models/ITurnoAtencion";
 import TurnoAtencionSessionSetup from "../Components/TurnoAtencionSessionSetup";
-import { TurnoAtencionQueue } from "../Components/TurnoAtencionQueue";
+import {
+  TurnoAtencionQueue,
+  TurnoCallHistory,
+} from "../Components/TurnoAtencionQueue";
 import { useTurnoAtencionLive } from "../hooks/useTurnoAtencionLive";
 
 const ALLOWED_ROLES = [1, 10];
@@ -144,18 +147,36 @@ const TurnoAtencionPage = () => {
                 Sesión activa
               </p>
               <h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-                {data.session?.modulo.code} · {data.session?.modulo.name}
+                {data.session?.modulo.code} · {data.session?.modulo.name} -{" "}
+                {data.session?.modulo.floor.name}
               </h2>
               <p className="mt-1 text-sm">
                 {activeModule
                   ? `Sede: ${activeModule.headquarterName}`
                   : "Consulta las opciones para conocer la sede del módulo."}
               </p>
-              <p className="mt-1 text-sm text-slate-600 dark:text-gray-300">
-                {data.session?.services
-                  .map((service) => service.name)
-                  .join(" · ")}
-              </p>
+              <div className="mt-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-gray-400">
+                  Servicios que atiende
+                </p>
+                <ul
+                  aria-label="Servicios que atiende el módulo"
+                  className="mt-2 space-y-2 border-l-2 border-teal-400 pl-3 dark:border-teal-600"
+                >
+                  {data.session?.services.map((service) => (
+                    <li
+                      key={service.id}
+                      className="flex items-start gap-2 text-sm font-semibold leading-snug text-slate-700 dark:text-gray-200"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400"
+                      />
+                      <span>{service.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
             <div className="text-right">
               <Button
@@ -175,53 +196,62 @@ const TurnoAtencionPage = () => {
             </div>
           </section>
 
-          {data.activeTurn ? (
-            <ActiveTurnCard
-              turn={data.activeTurn}
-              isMutating={
-                isMutating ||
-                isLoading ||
-                optionsLoading ||
-                Boolean(optionsError)
-              }
-              cancelReason={cancelReason}
-              setCancelReason={setCancelReason}
-              transferServiceId={
-                transferOptions.some(
-                  (service) => service.id === Number(transferServiceId),
-                )
-                  ? transferServiceId
-                  : ""
-              }
-              setTransferServiceId={setTransferServiceId}
-              transferOptions={transferOptions}
-              onAction={handleAction}
-            />
-          ) : (
-            <section className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center dark:border-gray-700 dark:bg-gray-800">
-              <p className="text-sm font-semibold text-slate-500 dark:text-gray-400">
-                No tenés un turno activo.
-              </p>
-              <Button
-                type="button"
-                onClick={() => void handleAction("LLAMAR")}
-                disabled={isMutating || isLoading}
-                size="lg"
-                className="mt-4"
-                icon={<PhoneCall className="h-4 w-4" />}
-              >
-                {isMutating ? "Llamando…" : "Llamar siguiente"}
-              </Button>
-            </section>
-          )}
+          <div className="grid items-start gap-6 min-[1180px]:grid-cols-[minmax(0,1.1fr)_minmax(24rem,0.9fr)]">
+            <div className="min-w-0">
+              {data.activeTurn ? (
+                <ActiveTurnCard
+                  turn={data.activeTurn}
+                  isMutating={
+                    isMutating ||
+                    isLoading ||
+                    optionsLoading ||
+                    Boolean(optionsError)
+                  }
+                  cancelReason={cancelReason}
+                  setCancelReason={setCancelReason}
+                  transferServiceId={
+                    transferOptions.some(
+                      (service) => service.id === Number(transferServiceId),
+                    )
+                      ? transferServiceId
+                      : ""
+                  }
+                  setTransferServiceId={setTransferServiceId}
+                  transferOptions={transferOptions}
+                  onAction={handleAction}
+                />
+              ) : (
+                <section className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center dark:border-gray-700 dark:bg-gray-800">
+                  <p className="text-sm font-semibold text-slate-500 dark:text-gray-400">
+                    No tenés un turno activo.
+                  </p>
+                  <Button
+                    type="button"
+                    onClick={() => void handleAction("LLAMAR")}
+                    disabled={isMutating || isLoading}
+                    size="lg"
+                    className="mt-4"
+                    icon={<PhoneCall className="h-4 w-4" />}
+                  >
+                    {isMutating ? "Llamando…" : "Llamar siguiente"}
+                  </Button>
+                </section>
+              )}
+            </div>
 
-          <TurnoAtencionQueue
-            key={data.session?.id}
-            data={data}
-            headquarterSlug={activeModule?.headquarterSlug}
-            canCall={!data.activeTurn && !isMutating && !isLoading}
-            onCall={(turnoId) => void performAction({ action: "LLAMAR", turnoId })}
-          />
+            <div className="min-w-0">
+              <TurnoCallHistory callHistory={data.callHistory} />
+            </div>
+            <TurnoAtencionQueue
+              key={data.session?.id}
+              data={data}
+              headquarterSlug={activeModule?.headquarterSlug}
+              canCall={!data.activeTurn && !isMutating && !isLoading}
+              onCall={(turnoId) =>
+                void performAction({ action: "LLAMAR", turnoId })
+              }
+            />
+          </div>
         </>
       )}
     </main>
@@ -277,10 +307,16 @@ const ActiveTurnCard = ({
           {turn.status === "EN_ATENCION" ? (
             <dl className="flex flex-wrap gap-4 mt-3 text-sm">
               {turn.patient.documentNumber ? (
-                <div><dt className="font-semibold">Documento</dt><dd>{turn.patient.documentNumber}</dd></div>
+                <div>
+                  <dt className="font-semibold">Documento</dt>
+                  <dd>{turn.patient.documentNumber}</dd>
+                </div>
               ) : null}
               {turn.patient.phoneNumber ? (
-                <div><dt className="font-semibold">Celular</dt><dd>{turn.patient.phoneNumber}</dd></div>
+                <div>
+                  <dt className="font-semibold">Celular</dt>
+                  <dd>{turn.patient.phoneNumber}</dd>
+                </div>
               ) : null}
             </dl>
           ) : null}
@@ -336,7 +372,7 @@ const ActiveTurnCard = ({
           </Button>
         )}
       </div>
-      <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 dark:border-gray-700 sm:grid-cols-2">
+      <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 dark:border-gray-700 2xl:grid-cols-2">
         {!isCalled && (
           <div>
             <label
