@@ -8,7 +8,7 @@ import HeaderPage from "@/components/common/HeaderPage/HeaderPage";
 import Button from "@/components/common/Ui/Button";
 import Select from "@/components/common/Ui/Select";
 import type { SelectOption } from "@/components/common/Ui/Select";
-import BuscadorPaciente from "@/components/common/BuscadorPaciente";
+import SeccionPacienteEncuesta from "@/featuures/Encuestas/Components/SeccionPacienteEncuesta";
 import GridSiNoNa from "@/featuures/Encuestas/Components/GridSiNoNa";
 import { useStoreEncuestas } from "@/featuures/Encuestas/store/useStoreEncuestas";
 import {
@@ -210,33 +210,13 @@ const EncuestasFormulario: React.FC<EncuestasFormularioProps> = ({
         duration={300}
       />
 
-      <div className="px-4 pb-8 mx-auto max-w-6xl">
+      <div className="px-4 pb-8 mx-auto max-w-6xl space-y-8">
+        <SeccionPacienteEncuesta
+          onPatientFound={handlePatientFound}
+          onPatientCleared={() => formik.setFieldValue("patientId", "")}
+          disabled={isEditing || formik.isSubmitting}
+        />
         <form onSubmit={formik.handleSubmit} className="space-y-8">
-          {/* ── Sección 1: Datos del Paciente ── */}
-          <section className="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-            <BuscadorPaciente
-              onPatientFound={handlePatientFound}
-              disabled={isEditing || formik.isSubmitting}
-              renderPatientInfo={(patient) => (
-                <>
-                  <p className="text-sm font-medium text-green-800 dark:text-green-200">
-                    Paciente encontrado:{" "}
-                    <span className="font-semibold">{patient.name}</span>
-                  </p>
-                  <p className="text-xs text-green-600 dark:text-green-300">
-                    Documento: {patient.documentNumber}
-                  </p>
-                  <p className="text-xs text-green-600 dark:text-green-300">
-                    Tipo de Documento: {patient?.documentRelation?.name}
-                  </p>
-                  <p className="text-xs text-green-600 dark:text-green-300">
-                    Convenio: {patient?.convenioRelation?.name}
-                  </p>
-                </>
-              )}
-            />
-          </section>
-
           {/* ── Sección 2: Municipio ── */}
           <section className="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
             <h5 className="mb-4 text-xl font-semibold text-blue-500 dark:text-gray-200">

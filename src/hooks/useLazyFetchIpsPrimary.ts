@@ -1,9 +1,10 @@
+import axios from "axios";
 import { IIPSPrimaria } from "@/models/IIpsPrimaria";
 import { api } from "@/utils/api-config";
 import { useCallback, useState } from "react";
 
 type UseLazyFetchIpsPrimaryResult = {
-    dataIpsPrimaria: { id: number; name: string }[];
+    dataIpsPrimaria: IIPSPrimaria[];
     errorIpsPrimaria: string | null;
     loading: boolean;
     fetchIpsPrimaria: () => Promise<void>;
@@ -23,11 +24,15 @@ export const useLazyFetchIpsPrimary = (): UseLazyFetchIpsPrimaryResult => {
                 setDataIpsPrimaria(response.data);
                 setErrorIpsPrimaria(null);
             }
-        } catch (error: any) {
-            if (error.response?.status === 500) {
+        } catch (error: unknown) {
+            if (axios.isAxiosError(error) && error.response?.status === 500) {
                 setErrorIpsPrimaria("Error del servidor. Por favor, inténtelo de nuevo más tarde.");
             }else{
-                setErrorIpsPrimaria(error.response?.data?.message);
+                setErrorIpsPrimaria(
+                    axios.isAxiosError<{ message?: string }>(error)
+                        ? error.response?.data?.message || "Error al obtener las IPS primarias."
+                        : "Error inesperado al obtener las IPS primarias."
+                );
             }
         } finally {
             setLoading(false);

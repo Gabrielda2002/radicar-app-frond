@@ -1,5 +1,5 @@
 //*Funciones y Hooks
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import { IPacientes } from "@/models/IPacientes";
@@ -23,17 +23,84 @@ import { useLazyFetchConvenio } from "@/hooks/useLazyFetchConvenio";
 import { useLazyFetchTypeDocument } from "@/hooks/useLazyFetchTypeDocument";
 import { useLazyFetchIpsPrimary } from "@/hooks/useLazyFetchIpsPrimary";
 import { toast } from "react-toastify";
+import type { IDocumento } from "@/models/IDocumento";
+import type { IConvenios } from "@/models/IConvenios";
+import type { IIPSPrimaria } from "@/models/IIpsPrimaria";
 
 interface ModalPatientProps {
   id: number | null;
   paciente: IPacientes | null;
-  onSuccess?: () => void;
+  onSuccess?: (patient: IPacientes) => void;
+  initialDocumentNumber?: string;
+  initialDocumentType?: string;
+  buttonText?: string;
 }
+
+const emptyInitialValues = {
+  documentType: "",
+  email: "",
+  documentNumber: "",
+  landline: "",
+  name: "",
+  agreement: "",
+  phoneNumber: "",
+  phoneNumber2: "",
+  ipsPrimaria: "",
+  address: "",
+  regime: "",
+};
+
+const mapPacienteToFormValues = (paciente: IPacientes) => ({
+  documentType: paciente.documentRelation?.id?.toString() ?? paciente.documentTypeId?.toString() ?? "",
+  email: paciente.email ?? "",
+  documentNumber: paciente.documentNumber?.toString() ?? "",
+  landline: paciente.landline ?? "",
+  name: paciente.name ?? "",
+  agreement: paciente.convenioRelation?.id?.toString() ?? "",
+  phoneNumber: paciente.phoneNumber ?? "",
+  phoneNumber2: paciente.phoneNumber2 ?? "",
+  ipsPrimaria: paciente.ipsPrimariaRelation?.id?.toString() ?? "",
+  address: paciente.address ?? "",
+  regime: paciente.regime ?? "",
+});
+
+const mapSavedPatient = (
+  patient: IPacientes,
+  values: typeof emptyInitialValues,
+  documents: IDocumento[],
+  agreements: IConvenios[],
+  primaryIps: IIPSPrimaria[],
+): IPacientes => {
+  const documentTypeId = Number(values.documentType);
+  const agreementId = Number(values.agreement);
+  const ipsPrimaryId = Number(values.ipsPrimaria);
+
+  return {
+    ...patient,
+    documentTypeId,
+    documentNumber: Number(values.documentNumber),
+    name: values.name,
+    landline: values.landline || null,
+    phoneNumber: values.phoneNumber,
+    phoneNumber2: values.phoneNumber2 || null,
+    email: values.email,
+    address: values.address,
+    regime: values.regime,
+    agreementId,
+    ipsPrimaryId,
+    documentRelation: documents.find(({ id: optionId }) => optionId === documentTypeId) ?? patient.documentRelation,
+    convenioRelation: agreements.find(({ id: optionId }) => optionId === agreementId) ?? patient.convenioRelation,
+    ipsPrimariaRelation: primaryIps.find(({ id: optionId }) => optionId === ipsPrimaryId) ?? patient.ipsPrimariaRelation,
+  };
+};
 
 const ModalPatient: React.FC<ModalPatientProps> = ({
   id,
   paciente,
   onSuccess,
+  initialDocumentNumber,
+  initialDocumentType,
+  buttonText,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -49,6 +116,15 @@ const ModalPatient: React.FC<ModalPatientProps> = ({
   const { dataIpsPrimaria, errorIpsPrimaria, fetchIpsPrimaria } = useLazyFetchIpsPrimary();
 
   const handleModalOpen = async () => {
+    formik.resetForm({
+      values: id !== null && paciente
+        ? mapPacienteToFormValues(paciente)
+        : {
+            ...emptyInitialValues,
+            documentNumber: initialDocumentNumber ?? "",
+            documentType: initialDocumentType ?? "",
+          },
+    });
     setIsOpen(true);
     await Promise.all([fetchConvenios(), fetchDocument(), fetchIpsPrimaria()]);
   }
@@ -88,57 +164,41 @@ const ModalPatient: React.FC<ModalPatientProps> = ({
   );
 
   const formik = useFormik({
-    initialValues: {
-      documentType: "",
-      email: "",
-      documentNumber: "",
-      landline: "",
-      name: "",
-      agreement: "",
-      phoneNumber: "",
-      phoneNumber2: "",
-      ipsPrimaria: "",
-      address: "",
-      regime: "",
-    },
+    initialValues: emptyInitialValues,
     validationSchema: validationSchema,
     onSubmit: async (values) => {
 
       if (id !== null) {
-        await updatePatient(values, id, () => {
+        await updatePatient(values, id, (updatedPatient) => {
           setIsOpen(false);
-          onSuccess?.();
+          onSuccess?.(
+            mapSavedPatient(
+              updatedPatient,
+              values,
+              dataDocument,
+              dataConvenios,
+              dataIpsPrimaria,
+            ),
+          );
           toast.success("Paciente actualizado exitosamente");
-          formik.resetForm();
         });
       } else {
-        await createPatient(values, () => {
+        await createPatient(values, (createdPatient) => {
           setIsOpen(false);
-          onSuccess?.();
+          onSuccess?.(
+            mapSavedPatient(
+              createdPatient,
+              values,
+              dataDocument,
+              dataConvenios,
+              dataIpsPrimaria,
+            ),
+          );
           toast.success("Paciente creado exitosamente");
-          formik.resetForm();
         });
       }
     },
   });
-
-  useEffect(() => {
-    if (id !== null && paciente) {
-      formik.setValues({
-        documentType: paciente.documentRelation.id.toString(),
-        email: paciente.email ?? "",
-        documentNumber: paciente.documentNumber.toString(),
-        landline: paciente.landline ?? "",
-        name: paciente.name,
-        agreement: paciente.convenioRelation?.id.toString() ?? "",
-        phoneNumber: paciente.phoneNumber,
-        phoneNumber2: paciente.phoneNumber2 ?? "",
-        ipsPrimaria: paciente.ipsPrimariaRelation?.id.toString() ?? "",
-        address: paciente.address ?? "",
-        regime: paciente.regime ?? "",
-      });
-    }
-  }, [id, paciente]);
 
   if (errorDocument) return <p>{errorDocument}</p>;
   if (errorConvenio) return <p>{errorConvenio}</p>;
@@ -152,7 +212,7 @@ const ModalPatient: React.FC<ModalPatientProps> = ({
         onClick={handleModalOpen}
         icon={id !== null ? <Pencil className="w-5 h-5" /> : <PlusCircleIcon className="w-5 h-5" />}
       >
-        {id !== null ? "Editar" : "Crear Paciente"}
+        {buttonText ?? (id !== null ? "Editar" : "Crear Paciente")}
       </Button>
 
       <FormModal
