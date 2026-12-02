@@ -22,14 +22,16 @@ const TurnoRequestSummary = ({
   const service = config.services.find(
     (option) => String(option.id) === values.serviceId,
   )?.name;
+  const classification = config.classifications.find(
+    ({ code }) => code === values.classification,
+  );
+  const requiresServiceSelection =
+    classification?.requiresServiceSelection !== false;
   const details = [
     ["Paciente", values.name],
     ["Documento", `${documentType} ${values.documentNumber}`],
     ["Celular", values.phoneNumber],
-    [
-      "Clasificación",
-      config.classifications.find(({ code }) => code === values.classification)?.name,
-    ],
+    ["Clasificación", classification?.name],
   ];
   return (
     <div className="space-y-6">
@@ -42,12 +44,14 @@ const TurnoRequestSummary = ({
             <dd className="text-right font-medium break-words">{value}</dd>
           </div>
         ))}
-        <div className="flex items-center justify-between gap-5 py-3 text-sm">
-          <dt className="shrink-0 text-slate-500 dark:text-gray-400">
-            Servicio
-          </dt>
-          <dd className="text-right font-medium break-words">{service}</dd>
-        </div>
+        {requiresServiceSelection ? (
+          <div className="flex items-center justify-between gap-5 py-3 text-sm">
+            <dt className="shrink-0 text-slate-500 dark:text-gray-400">
+              Servicio
+            </dt>
+            <dd className="text-right font-medium break-words">{service}</dd>
+          </div>
+        ) : null}
         <div className="flex items-center justify-between gap-5 py-3 text-sm">
           <dt className="shrink-0 text-slate-500 dark:text-gray-400">
             Atención
@@ -57,7 +61,11 @@ const TurnoRequestSummary = ({
           </dd>
         </div>
       </dl>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div
+        className={`grid grid-cols-1 gap-3 ${
+          requiresServiceSelection ? "sm:grid-cols-3" : "sm:grid-cols-2"
+        }`}
+      >
         <button
           type="button"
           onClick={onEditClassification}
@@ -65,13 +73,15 @@ const TurnoRequestSummary = ({
         >
           Cambiar clasificación
         </button>
-        <button
-          type="button"
-          onClick={onEditService}
-          className="min-h-12 rounded-xl border border-slate-300 px-4 py-3 text-base font-semibold text-color hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 dark:border-gray-700 dark:text-teal-300 dark:hover:bg-gray-800"
-        >
-          Cambiar servicio
-        </button>
+        {requiresServiceSelection ? (
+          <button
+            type="button"
+            onClick={onEditService}
+            className="min-h-12 rounded-xl border border-slate-300 px-4 py-3 text-base font-semibold text-color hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 dark:border-gray-700 dark:text-teal-300 dark:hover:bg-gray-800"
+          >
+            Cambiar servicio
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={onEditPriority}

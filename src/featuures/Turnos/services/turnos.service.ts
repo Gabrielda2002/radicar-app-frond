@@ -101,7 +101,12 @@ export const fetchTurnoConfig = async (
     !data.headquarter ||
     !Array.isArray(data.services) ||
     !Array.isArray(data.documentTypes) ||
-    !Array.isArray(data.classifications)
+    !Array.isArray(data.classifications) ||
+    !data.classifications.every(
+      ({ requiresServiceSelection }) =>
+        requiresServiceSelection === undefined ||
+        typeof requiresServiceSelection === "boolean",
+    )
   )
     throw new Error(
       "La configuración de la sede está incompleta. Intenta consultarla nuevamente.",

@@ -6,8 +6,25 @@ import type { ITurnoServiceAdmin } from "@/models/ITurnoAdmin";
 import { useStoreTurnoServices } from "../store/useStoreTurnoServices";
 
 const columns: ColumnConfig<ITurnoServiceAdmin>[] = [
-  { key: "id", header: "Id", accessor: (service) => service.id },
-  { key: "name", header: "Servicio", accessor: (service) => service.name },
+  { key: "id", header: "Id", size: "sm", accessor: (service) => service.id },
+  {
+    key: "name",
+    header: "Servicio",
+    size: "xl",
+    accessor: (service) => service.name,
+  },
+  {
+    key: "code",
+    header: "Código",
+    size: "md",
+    render: ({ code }) => code ?? "—",
+  },
+  {
+    key: "ticketPrefix",
+    header: "Prefijo",
+    size: "sm",
+    render: ({ ticketPrefix }) => ticketPrefix ?? "—",
+  },
   {
     key: "status",
     header: "Estado",
@@ -42,7 +59,7 @@ const TurnoServicesPage = ({
       formConfig={turnoServiceForm}
       dataProvider={{ data, loading: isLoading, error, refetch: loadServices }}
       columns={columns}
-      searchFields={["name"]}
+      searchFields={["name", "code", "ticketPrefix"]}
       hidePageHeader={hidePageHeader}
     />
   );

@@ -47,6 +47,7 @@ const TurnoRequestContent = ({
   const {
     formik,
     step,
+    requiresServiceSelection,
     goBack,
     goToClassification,
     goToService,
@@ -63,10 +64,25 @@ const TurnoRequestContent = ({
   const load = useStoreTurnoRequest((state) => state.load);
   const heading = useRef<HTMLHeadingElement>(null);
   const busy = formik.isSubmitting || isLoading;
+  const selectableClassifications =
+    config.services.length === 0
+      ? config.classifications.filter(
+          ({ requiresServiceSelection: requiresService }) =>
+            requiresService === false,
+        )
+      : config.classifications;
   const unavailable =
-    config.services.length === 0 ||
+    (config.services.length === 0 && selectableClassifications.length === 0) ||
     config.documentTypes.length === 0 ||
     config.classifications.length === 0;
+  const showServiceStep =
+    config.services.length > 0 && requiresServiceSelection;
+  const visibleSteps = steps
+    .map((label, index) => ({ label, index }))
+    .filter(({ index }) => showServiceStep || index !== 3);
+  const currentVisibleStep = visibleSteps.findIndex(
+    ({ index }) => index === step,
+  );
   useEffect(() => {
     heading.current?.focus();
   }, [step]);
@@ -88,9 +104,11 @@ const TurnoRequestContent = ({
       <section className="overflow-hidden bg-white border border-slate-200 rounded-2xl shadow-sm dark:bg-gray-900 dark:border-gray-800">
         <ol
           aria-label="Pasos de la solicitud"
-          className="grid grid-cols-6 gap-1 px-3 py-5 border-b border-slate-100 sm:gap-2 sm:px-8 dark:border-gray-800"
+          className={`grid gap-1 px-3 py-5 border-b border-slate-100 sm:gap-2 sm:px-8 dark:border-gray-800 ${
+            visibleSteps.length === 6 ? "grid-cols-6" : "grid-cols-5"
+          }`}
         >
-          {steps.map((label, index) => (
+          {visibleSteps.map(({ label, index }, visibleIndex) => (
             <li
               key={label}
               aria-current={step === index ? "step" : undefined}
@@ -102,7 +120,7 @@ const TurnoRequestContent = ({
                 {step > index ? (
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (
-                  `0${index + 1}`
+                  `0${visibleIndex + 1}`
                 )}
               </span>
               <span className="sr-only sm:not-sr-only">{label}</span>
@@ -114,7 +132,8 @@ const TurnoRequestContent = ({
             className="mb-2 text-sm font-semibold text-color dark:text-teal-300"
             aria-live="polite"
           >
-            Paso {step + 1} de {steps.length} · {steps[step]}
+            Paso {currentVisibleStep + 1} de {visibleSteps.length} ·{" "}
+            {steps[step]}
           </p>
           <h1
             ref={heading}
@@ -127,7 +146,8 @@ const TurnoRequestContent = ({
             <div className="space-y-4">
               <TurnoNotice
                 message={
-                  config.services.length === 0
+                  config.services.length === 0 &&
+                  selectableClassifications.length === 0
                     ? "Esta sede no tiene servicios habilitados. No es posible emitir un nuevo turno. Solicita orientación al personal de la sede."
                     : "Esta sede no tiene opciones completas para emitir turnos. Solicita orientación al personal de la sede."
                 }
@@ -156,8 +176,11 @@ const TurnoRequestContent = ({
                     isExistingPatient={verification?.exists === true}
                   />
                 ) : step === 2 ? (
-                  <TurnoClassificationSelection formik={formik} classifications={config.classifications} />
-                ) : step === 3 ? (
+                  <TurnoClassificationSelection
+                    formik={formik}
+                    classifications={selectableClassifications}
+                  />
+                ) : step === 3 && showServiceStep ? (
                   <TurnoServiceSelection
                     formik={formik}
                     services={config.services}

@@ -1,10 +1,10 @@
 import Input from "@/components/common/Ui/Input";
 import Select, { type SelectOption } from "@/components/common/Ui/Select";
-import type { FieldDefinition } from "./types";
+import type { ResolvedFieldDefinition } from "./types";
 import Textarea from "../../Ui/Textarea";
 
 interface DynamicFormFieldsProps {
-  fields: FieldDefinition[];
+  fields: ResolvedFieldDefinition[];
   values: Record<string, unknown>;
   errors: Record<string, string | undefined>;
   touched: Record<string, boolean | undefined>;
@@ -18,10 +18,10 @@ interface DynamicFormFieldsProps {
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
     >,
   ) => void;
-  resolveOptions?: (field: FieldDefinition) => SelectOption[] | undefined;
+  resolveOptions?: (field: ResolvedFieldDefinition) => SelectOption[] | undefined;
 }
 
-const gridClass = (col: FieldDefinition["gridColumn"] | undefined) =>
+const gridClass = (col: ResolvedFieldDefinition["gridColumn"] | undefined) =>
   col === "full" ? "col-span-1 md:col-span-3" : "col-span-1 md:col-span-1";
 
 const DynamicFormFields = ({

@@ -16,6 +16,7 @@ export interface ITurnoOption {
 export interface ITurnoClassification {
   code: string;
   name: string;
+  requiresServiceSelection?: boolean;
 }
 
 export interface ITurnoFloor extends ITurnoOption {
@@ -64,7 +65,7 @@ export interface ITurnoVerification {
 
 export interface ITurnoRequest {
   slug: string;
-  serviceId: number;
+  serviceId?: number;
   classification: string;
   documentNumber: string;
   documentTypeId: number;

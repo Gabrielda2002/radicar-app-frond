@@ -78,5 +78,7 @@ export interface ITurnoSedeServicios {
 export interface ITurnoServiceAdmin {
   id: number;
   name: string;
+  code: string | null;
+  ticketPrefix: string | null;
   status: boolean;
 }

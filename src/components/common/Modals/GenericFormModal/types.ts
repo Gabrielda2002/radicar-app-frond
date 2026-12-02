@@ -10,10 +10,17 @@ export interface FieldDefinition {
   label: string;
   type: FieldType;
   required?: boolean;
-  readOnly?: boolean;
+  readOnly?:
+    | boolean
+    | ((source: Record<string, unknown> | null) => boolean);
   options?: FieldOptions;
   placeholder?: string;
   gridColumn?: "full" | "half";
+}
+
+export interface ResolvedFieldDefinition
+  extends Omit<FieldDefinition, "readOnly"> {
+  readOnly?: boolean;
 }
 
 export type MapInitialValues = (

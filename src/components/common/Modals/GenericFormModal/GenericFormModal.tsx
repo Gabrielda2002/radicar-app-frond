@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import Button from "@/components/common/Ui/Button";
 import FormModal from "@/components/common/Ui/FormModal";
@@ -62,6 +62,18 @@ const GenericFormModal = ({
   const [resolvedOptions, setResolvedOptions] = useState<
     Record<string, SelectOption[]>
   >({});
+
+  const fields = useMemo(
+    () =>
+      descriptor.fields.map((field) => ({
+        ...field,
+        readOnly:
+          typeof field.readOnly === "function"
+            ? field.readOnly(source ?? null)
+            : field.readOnly,
+      })),
+    [descriptor.fields, source]
+  );
 
   const handleOpen = useCallback(async () => {
     await open();
@@ -134,7 +146,7 @@ const GenericFormModal = ({
       >
         <div className="p-6">
           <DynamicFormFields
-            fields={descriptor.fields}
+            fields={fields}
             values={formik.values}
             errors={formik.errors as Record<string, string | undefined>}
             touched={formik.touched as Record<string, boolean | undefined>}

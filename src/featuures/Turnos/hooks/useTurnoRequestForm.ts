@@ -29,10 +29,6 @@ const detailsSchema = Yup.object({
     .required("Ingresa tu número de celular"),
 });
 
-const serviceSchema = Yup.object({
-  serviceId: Yup.string().required("Selecciona el servicio que necesitas"),
-});
-
 const prioritySchema = Yup.object({
   priority: Yup.string()
     .oneOf(["GENERAL", "PRIORITARIO"])
@@ -77,6 +73,18 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
       .oneOf(config.classifications.map(({ code }) => code), "Selecciona una clasificación válida")
       .required("Selecciona el trámite que vas a realizar"),
   });
+  const serviceSchema = Yup.object({
+    serviceId: Yup.string().when("classification", {
+      is: (classification: string) => {
+        const selected = config.classifications.find(
+          ({ code }) => code === classification,
+        );
+        return selected?.requiresServiceSelection !== false;
+      },
+      then: (schema) => schema.required("Selecciona el servicio que necesitas"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+  });
   const skipLocation = useRef(false);
   const active = useRef(true);
   const verify = useStoreTurnoRequest((state) => state.verify);
@@ -118,8 +126,13 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
 
   const issue = async (values: ITurnoRequestForm) => {
     try {
-      if (!values.classification || !values.serviceId || !values.priority)
-        return;
+      const classification = config.classifications.find(
+        ({ code }) => code === values.classification,
+      );
+      const requiresService =
+        classification?.requiresServiceSelection !== false;
+      if (!values.classification || !values.priority) return;
+      if (requiresService && !values.serviceId) return;
       const skip = import.meta.env.DEV && skipLocation.current;
       setIsLocating(!skip);
       const position = skip ? null : await getLocation();
@@ -127,7 +140,7 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
       setIsLocating(false);
       const result = await submit({
         slug,
-        serviceId: Number(values.serviceId),
+        ...(requiresService ? { serviceId: Number(values.serviceId) } : {}),
         classification: values.classification,
         documentNumber: values.documentNumber.trim(),
         documentTypeId: Number(values.documentTypeId),
@@ -188,18 +201,34 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
       if (step === 0) return identify(values, helpers);
       if (step > 0 && step < 5) {
         helpers.setTouched({});
-        setStep((current) => current + 1);
+        const classification = config.classifications.find(
+          ({ code }) => code === values.classification,
+        );
+        const requiresService =
+          classification?.requiresServiceSelection !== false;
+        setStep((current) =>
+          current === 2 && !requiresService ? 4 : current + 1,
+        );
         return;
       }
       await issue(values);
     },
   });
 
+  const selectedClassification = config.classifications.find(
+    ({ code }) => code === formik.values.classification,
+  );
+  const requiresServiceSelection =
+    selectedClassification?.requiresServiceSelection !== false;
+
   const goBack = () => {
     setLocationError(null);
     setActiveTicket(undefined);
     formik.setTouched({});
-    setStep((current) => Math.max(0, current - 1));
+    setStep((current) => {
+      if (current === 4 && !requiresServiceSelection) return 2;
+      return Math.max(0, current - 1);
+    });
   };
 
   const submitWithoutLocation = () => {
@@ -215,6 +244,7 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
   return {
     formik,
     step,
+    requiresServiceSelection,
     goBack,
     goToClassification,
     goToService,
