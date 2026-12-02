@@ -9,7 +9,9 @@
   var panel = get("current-panel");
   var audio = get("audio");
   var audioStatus = get("audio-status");
-  var synth;
+  var audioContext = null;
+  var clipCache = {};
+  var activeSources = [];
   var audioEnabled = false;
   var previousCalls = null;
 
@@ -34,22 +36,80 @@
   }
 
   function cancelAudio() {
-    if (typeof synth.cancel === "function") synth.cancel();
+    for (var index = 0; index < activeSources.length; index++) {
+      try {
+        activeSources[index].stop();
+      } catch (_error) {
+        // El nodo pudo haber terminado antes de detenerlo.
+      }
+    }
+    activeSources = [];
   }
 
-  function announce(text, onEnd, onError) {
-    try {
-      var utterance = new window.SpeechSynthesisUtterance(text);
-      utterance.lang = "es-CO";
-      utterance.rate = 0.9;
-      utterance.onend = onEnd;
-      utterance.onerror = function (event) {
-        if (event.error !== "canceled" && event.error !== "interrupted") onError();
-      };
-      synth.speak(utterance);
-    } catch (_error) {
-      onError();
+  function getAudioContext() {
+    if (audioContext) return audioContext;
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    audioContext = new Ctor();
+    return audioContext;
+  }
+
+  function clipUrls(ticketCode, announcementAudioUrl) {
+    var urls = ["/audio/turnos/turno.wav"];
+    var clean = String(ticketCode || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    for (var index = 0; index < clean.length; index++) {
+      var character = clean.charAt(index);
+      urls.push(/\d/.test(character)
+        ? "/audio/turnos/digito-" + character + ".wav"
+        : "/audio/turnos/letra-" + character + ".wav");
     }
+    if (announcementAudioUrl) urls.push(announcementAudioUrl);
+    return urls;
+  }
+
+  function loadClip(ctx, url) {
+    if (clipCache[url]) return clipCache[url];
+    var promise = fetch(url).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.arrayBuffer();
+    }).then(function (data) {
+      return ctx.decodeAudioData(data);
+    });
+    clipCache[url] = promise;
+    return promise;
+  }
+
+  function announce(ticketCode, announcementAudioUrl, onEnd, onError) {
+    var ctx = getAudioContext();
+    if (!ctx) {
+      if (onError) onError();
+      return;
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    var urls = clipUrls(ticketCode, announcementAudioUrl);
+    Promise.all(urls.map(function (url) { return loadClip(ctx, url); }))
+      .then(function (buffers) {
+        var index = 0;
+        function playNext() {
+          if (index >= buffers.length) {
+            if (onEnd) onEnd();
+            return;
+          }
+          var source = ctx.createBufferSource();
+          source.buffer = buffers[index];
+          source.connect(ctx.destination);
+          source.onended = function () {
+            index += 1;
+            playNext();
+          };
+          activeSources.push(source);
+          source.start();
+        }
+        playNext();
+      })
+      .catch(function () {
+        if (onError) onError();
+      });
   }
 
   function testAudio() {
@@ -66,14 +126,12 @@
       setText(audio, "Desactivar audio");
       setText(audioStatus, "Anuncios de voz activados.");
     }
-    announce("Prueba de audio. Los turnos se anunciarán por este dispositivo.",
+    announce("G-001", null,
       function () { finish(true); }, function () { finish(false); });
   }
 
   function setupAudio() {
-    synth = window.speechSynthesis;
-    if (!synth || typeof synth.speak !== "function" ||
-      typeof window.SpeechSynthesisUtterance !== "function") {
+    if (!window.AudioContext && !window.webkitAudioContext) {
       setText(audioStatus, "Este navegador no admite anuncios de voz.");
       return;
     }
@@ -172,8 +230,7 @@
     panel.className = "panel calling ringing";
     for (var index = calls.length - 1; audioEnabled && index >= 0; index--) {
       var turn = calls[index];
-      var destination = formatModule(turn) || "el módulo de atención";
-      announce("Turno " + turn.ticketCode.replace(/-/g, " ") + ", pasar a " + destination,
+      announce(turn.ticketCode, turn.announcementAudioUrl || null,
         null, showAudioError);
     }
   }

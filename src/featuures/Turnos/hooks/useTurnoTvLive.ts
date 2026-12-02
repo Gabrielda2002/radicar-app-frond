@@ -10,20 +10,10 @@ interface TurnoTvCallEvent {
   ticketCode: string;
   moduloCode?: string;
   moduloName?: string;
+  announcementAudioUrl?: string | null;
   callCount: number;
   calledAt: string;
 }
-
-const formatModuloSpeech = (moduloName?: string, moduloCode?: string) => {
-  const name = moduloName?.trim();
-  if (name) {
-    return /^(m[oó]dulo|ventanilla|consultorio|sala)/i.test(name)
-      ? name
-      : `Módulo ${name}`;
-  }
-  const code = moduloCode?.trim();
-  return code ? `Módulo ${code}` : "Módulo de atención";
-};
 
 export const useTurnoTvLive = (slug: string, floorId?: string, tvRoom?: string) => {
   const { load, setIsLiveConnected } = useStoreTurnoTv();
@@ -48,11 +38,10 @@ export const useTurnoTvLive = (slug: string, floorId?: string, tvRoom?: string) 
       if (!event || (event.floorId ?? null) !== scope) return;
       refresh();
       if (!event.ticketCode || !event.calledAt) return;
-      const code = event.ticketCode.replace(/-/g, " ");
-      const module = formatModuloSpeech(event.moduloName, event.moduloCode);
       enqueueSpeech(
         `${event.turnoId}_${event.callCount}_${event.calledAt}`,
-        `Turno ${code}, pasar a ${module}`,
+        event.ticketCode,
+        event.announcementAudioUrl ?? null,
       );
     };
     const markOffline = () => setIsLiveConnected(false);

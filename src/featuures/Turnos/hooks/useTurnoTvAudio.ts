@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  getTurnoAnnouncementUrls,
   playTurnoChime,
-  startAudioClip,
+  startAudioSequence,
   unlockAudio,
 } from "../utils/turnoAudio";
-import { startTurnoSpeech } from "../utils/turnoSpeech";
 
 interface DiagnosticCall {
   key: string;
@@ -13,9 +13,10 @@ interface DiagnosticCall {
   steps: string[];
 }
 
-interface SpeechTask {
+interface AudioTask {
   key: string;
-  text: string;
+  ticketCode: string;
+  announcementAudioUrl?: string | null;
 }
 
 export const useTurnoTvAudio = (slug: string) => {
@@ -25,10 +26,10 @@ export const useTurnoTvAudio = (slug: string) => {
   const [voiceSteps, setVoiceSteps] = useState<string[]>([]);
   const soundEnabledRef = useRef(false);
   const activeAudio = useRef<"call" | "test" | null>(null);
-  const queue = useRef<SpeechTask[]>([]);
+  const queue = useRef<AudioTask[]>([]);
   const seen = useRef(new Map<string, number>());
   const timer = useRef<number | undefined>(undefined);
-  const detachSpeech = useRef<(() => void) | undefined>(undefined);
+  const stopSequence = useRef<(() => void) | undefined>(undefined);
 
   const reportCall = useCallback((key: string, message: string) => {
     setLastCall((call) =>
@@ -44,7 +45,11 @@ export const useTurnoTvAudio = (slug: string) => {
     activeAudio.current = "call";
     playTurnoChime();
     timer.current = window.setTimeout(() => {
-      detachSpeech.current = startTurnoSpeech(task.text, (message, finished) => {
+      const urls = getTurnoAnnouncementUrls(
+        task.ticketCode,
+        task.announcementAudioUrl,
+      );
+      stopSequence.current = startAudioSequence(urls, (message, finished) => {
         reportCall(task.key, message);
         if (finished) {
           timer.current = window.setTimeout(() => {
@@ -56,40 +61,56 @@ export const useTurnoTvAudio = (slug: string) => {
     }, 700);
   }, [reportCall]);
 
-  const enqueueSpeech = useCallback((key: string, text: string) => {
-    const now = Date.now();
-    for (const [previousKey, timestamp] of seen.current) {
-      if (now - timestamp > 60_000) seen.current.delete(previousKey);
-    }
-    if (seen.current.has(key)) return;
-    seen.current.set(key, now);
+  const enqueueSpeech = useCallback(
+    (
+      key: string,
+      ticketCode: string,
+      announcementAudioUrl?: string | null,
+    ) => {
+      const now = Date.now();
+      for (const [previousKey, timestamp] of seen.current) {
+        if (now - timestamp > 60_000) seen.current.delete(previousKey);
+      }
+      if (seen.current.has(key)) return;
+      seen.current.set(key, now);
 
-    const enabled = soundEnabledRef.current;
-    setLastCall({
-      key,
-      slug,
-      receivedAt: now,
-      steps: enabled ? ["Llamado recibido"] : ["Llamado recibido", "Audio desactivado"],
-    });
-    if (!enabled) return;
-    queue.current.push({ key, text });
-    processQueue();
-  }, [processQueue, slug]);
+      const enabled = soundEnabledRef.current;
+      setLastCall({
+        key,
+        slug,
+        receivedAt: now,
+        steps: enabled
+          ? [
+              "Llamado recibido",
+              announcementAudioUrl
+                ? "Audio del destino disponible"
+                : "Sin audio del destino: se anunciará solo el turno",
+            ]
+          : ["Llamado recibido", "Audio desactivado"],
+      });
+      if (!enabled) return;
+      queue.current.push({ key, ticketCode, announcementAudioUrl });
+      processQueue();
+    },
+    [processQueue, slug],
+  );
 
   const stopAudio = useCallback(() => {
     window.clearTimeout(timer.current);
-    detachSpeech.current?.();
-    detachSpeech.current = undefined;
-    window.speechSynthesis?.cancel?.();
+    stopSequence.current?.();
+    stopSequence.current = undefined;
     queue.current = [];
     activeAudio.current = null;
   }, []);
 
-  useEffect(() => () => {
-    stopAudio();
-    // El registro de duplicados no debe pasar a otra sede.
-    seen.current.clear();
-  }, [slug, stopAudio]);
+  useEffect(
+    () => () => {
+      stopAudio();
+      // El registro de duplicados no debe pasar a otra sede.
+      seen.current.clear();
+    },
+    [slug, stopAudio],
+  );
 
   const toggleSound = () => {
     const next = !soundEnabledRef.current;
@@ -97,12 +118,13 @@ export const useTurnoTvAudio = (slug: string) => {
     setSoundEnabled(next);
     if (next) {
       void unlockAudio().catch(() => false);
-      window.speechSynthesis?.resume?.();
       return;
     }
     if (activeAudio.current === "call" || queue.current.length > 0) {
       setLastCall((call) =>
-        call ? { ...call, steps: [...call.steps, "Cola de audio detenida"] } : call,
+        call
+          ? { ...call, steps: [...call.steps, "Cola de audio detenida"] }
+          : call,
       );
     }
     if (activeAudio.current === "test") {
@@ -124,13 +146,15 @@ export const useTurnoTvAudio = (slug: string) => {
   const testVoice = () => {
     if (activeAudio.current === "test") return;
     if (activeAudio.current === "call") {
-      setVoiceSteps(["Hay un anuncio o una prueba en curso. Intente de nuevo al terminar."]);
+      setVoiceSteps([
+        "Hay un anuncio o una prueba en curso. Intente de nuevo al terminar.",
+      ]);
       return;
     }
     activeAudio.current = "test";
     setVoiceSteps([]);
-    detachSpeech.current = startAudioClip(
-      "/audio/turnos/test-voz.wav",
+    stopSequence.current = startAudioSequence(
+      getTurnoAnnouncementUrls("G-001"),
       (message, finished) => {
         setVoiceSteps((steps) => [...steps, message]);
         if (finished) {
@@ -144,8 +168,13 @@ export const useTurnoTvAudio = (slug: string) => {
   };
 
   return {
-    soundEnabled, toggleSound, enqueueSpeech, testTone, testVoice,
+    soundEnabled,
+    toggleSound,
+    enqueueSpeech,
+    testTone,
+    testVoice,
     lastCall: lastCall?.slug === slug ? lastCall : null,
-    toneResult, voiceSteps,
+    toneResult,
+    voiceSteps,
   };
 };

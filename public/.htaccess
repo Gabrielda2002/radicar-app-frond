@@ -11,6 +11,11 @@
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
 
+    # Clips de voz de la TV: cachear una semana (pueden cambiar con la voz)
+    <FilesMatch "\.wav$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+
     # El JS clásico de TV Lite no lleva hash.
     <Files "turnos-tv-lite.js">
         Header set Cache-Control "no-cache"
@@ -30,7 +35,7 @@
     RewriteRule ^ - [L]
 
     # Evitar reescritura de assets estaticos
-    RewriteCond %{REQUEST_URI} !\.(js|css|png|jpg|jpeg|gif|svg|ico|json|map|txt|woff|woff2|ttf|eot)$ [NC]
+    RewriteCond %{REQUEST_URI} !\.(js|css|png|jpg|jpeg|gif|svg|ico|json|map|txt|woff|woff2|ttf|eot|wav)$ [NC]
 
     # Todo lo demas -> index.html
     RewriteRule ^ index.html [L]

@@ -142,6 +142,7 @@ export interface ITurnoTvItem {
   status: TurnoStatusType;
   moduloCode?: string;
   moduloName?: string;
+  announcementAudioUrl?: string | null;
   advisorName?: string | null;
   serviceName?: string;
   calledAt?: string;
@@ -158,6 +159,7 @@ export interface ITurnoTvRecentCall {
   patientDisplayName?: string | null;
   moduloCode: string | null;
   moduloName: string | null;
+  announcementAudioUrl?: string | null;
   calledAt: string;
 }
 

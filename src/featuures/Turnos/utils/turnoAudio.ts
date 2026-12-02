@@ -69,10 +69,43 @@ export const playTurnoChime = (): boolean => {
 
 type ReportClip = (message: string, finished?: boolean) => void;
 
-export const startAudioClip = (url: string, report: ReportClip) => {
+const audioBufferCache = new Map<string, AudioBuffer>();
+
+const loadAudioBuffer = async (
+  ctx: AudioContext,
+  url: string,
+): Promise<AudioBuffer> => {
+  const cached = audioBufferCache.get(url);
+  if (cached) return cached;
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`respuesta HTTP ${response.status} para ${url}`);
+  }
+  const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+  audioBufferCache.set(url, buffer);
+  return buffer;
+};
+
+/**
+ * Reproduce una secuencia de clips sin solaparlos.
+ * Devuelve una función para detener la secuencia en curso.
+ */
+export const startAudioSequence = (
+  urls: string[],
+  report: ReportClip,
+) => {
   let stopped = false;
   let source: AudioBufferSourceNode | undefined;
   let timeout: number | undefined;
+  let settled = false;
+
+  const finish = (message: string) => {
+    if (settled || stopped) return;
+    settled = true;
+    window.clearTimeout(timeout);
+    report(message, true);
+  };
 
   const stop = () => {
     stopped = true;
@@ -97,44 +130,51 @@ export const startAudioClip = (url: string, report: ReportClip) => {
         return;
       }
 
-      report("Clip solicitado");
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`respuesta HTTP ${response.status}`);
-      }
-
-      const data = await response.arrayBuffer();
       const ctx = getAudioContext();
       if (!ctx) {
         throw new Error("AudioContext no disponible");
       }
 
-      const buffer = await ctx.decodeAudioData(data);
+      report(`Cargando ${urls.length} clip${urls.length === 1 ? "" : "s"}`);
+      const buffers = await Promise.all(
+        urls.map((url) => loadAudioBuffer(ctx, url)),
+      );
       if (stopped) return;
 
-      source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.connect(ctx.destination);
-      source.onended = () => {
-        window.clearTimeout(timeout);
-        report("El clip terminó", true);
-      };
+      const duration = buffers.reduce((sum, buffer) => sum + buffer.duration, 0);
       timeout = window.setTimeout(
         () => {
-          report("El clip no confirmó el fin", true);
+          finish("La secuencia no confirmó el fin");
           stop();
         },
-        Math.ceil((buffer.duration + 5) * 1000),
+        Math.ceil((duration + 5) * 1000),
       );
-      source.start();
-      report("Clip iniciado");
+      report("Secuencia iniciada");
+
+      const playNext = (index: number) => {
+        if (stopped) return;
+        if (index >= buffers.length) {
+          finish("La secuencia terminó");
+          return;
+        }
+
+        source = ctx.createBufferSource();
+        source.buffer = buffers[index];
+        source.connect(ctx.destination);
+        source.onended = () => {
+          source?.disconnect();
+          source = undefined;
+          playNext(index + 1);
+        };
+        source.start();
+      };
+      playNext(0);
     } catch (error) {
       if (stopped) return;
-      report(
-        `No se pudo reproducir el clip: ${
+      finish(
+        `No se pudo reproducir la secuencia: ${
           error instanceof Error ? error.message : "error desconocido"
         }`,
-        true,
       );
     }
   };
@@ -142,6 +182,26 @@ export const startAudioClip = (url: string, report: ReportClip) => {
   void run();
   return stop;
 };
+
+export const getTurnoCodeClipUrls = (ticketCode: string): string[] => {
+  const clean = ticketCode.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return [
+    "/audio/turnos/turno.wav",
+    ...Array.from(clean, (character) =>
+      /\d/.test(character)
+        ? `/audio/turnos/digito-${character}.wav`
+        : `/audio/turnos/letra-${character}.wav`,
+    ),
+  ];
+};
+
+export const getTurnoAnnouncementUrls = (
+  ticketCode: string,
+  announcementAudioUrl?: string | null,
+): string[] => [
+  ...getTurnoCodeClipUrls(ticketCode),
+  ...(announcementAudioUrl ? [announcementAudioUrl] : []),
+];
 
 export const vibrateDevice = (
   pattern: number[] = [200, 100, 200, 100, 200],
