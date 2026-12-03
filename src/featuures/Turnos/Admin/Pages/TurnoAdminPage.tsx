@@ -7,7 +7,7 @@ import {
   type ColumnConfig,
 } from "@/components/common/ReusableTable";
 import Button from "@/components/common/Ui/Button";
-import LoadingSpinner from "@/components/common/LoadingSpinner/LoadingSpinner";
+import LoadingState from "@/components/common/LoadingState";
 import { useAuth } from "@/context/authContext";
 import { useStoreHeadquarters } from "@/store/useStoreHeadquarters";
 import type { ITurnoSedeConfigAdmin } from "@/models/ITurnoAdmin";
@@ -157,7 +157,7 @@ const TurnoAdminPage = () => {
       ) : null}
 
       {isLoading && sedes.length === 0 ? (
-        <LoadingSpinner duration={100000} />
+        <LoadingState variant="page" label="Cargando sedes configuradas…" />
       ) : (
         <DataTableContainer
           searchValue={tableState.searchQuery}

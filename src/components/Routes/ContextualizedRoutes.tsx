@@ -1,7 +1,7 @@
 import React, { Suspense, lazy } from "react";
 import { UsersProvider } from "@/featuures/Usuarios/Context/UsersContext.tsx";
 import { Navigate, Route, Routes } from "react-router-dom";
-import LoadingSpinner from "@/components/common/LoadingSpinner/LoadingSpinner.tsx";
+import LoadingState from "@/components/common/LoadingState";
 
 //*Lazy Components
 const Inicio = lazy(() => import("@/featuures/home/page/Home"));
@@ -102,13 +102,7 @@ const UsersPage = () => (
 
 const ContextualizedRoutes: React.FC = () => {
   return (
-    <Suspense
-      fallback={
-        <div className="flex items-center justify-center">
-          <LoadingSpinner />
-        </div>
-      }
-    >
+    <Suspense fallback={<LoadingState variant="page" label="Cargando módulo…" />}>
       <Routes>
         <Route path="*" element={<NotFound />} />
         {/* Rutas generales sin contextos específicos */}

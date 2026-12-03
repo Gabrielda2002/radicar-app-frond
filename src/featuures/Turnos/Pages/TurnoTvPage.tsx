@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { AlertCircle, RefreshCw } from "lucide-react";
+import LoadingState from "@/components/common/LoadingState";
 import { useStoreTurnoTv } from "../store/useStoreTurnoTv";
 import { useTurnoTvLive } from "../hooks/useTurnoTvLive";
 import { TvHeader } from "../Components/Tv/TvHeader";
@@ -89,15 +90,12 @@ const TurnoTvScreen = ({ slug, floorId, invalidFloor }: {
 
   if (!data && (isLoading || slug)) {
     return (
-      <div
-        role="status"
-        className="flex min-h-screen flex-col items-center justify-center bg-slate-950 p-6 text-center text-white"
-      >
-        <div className="h-16 w-16 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
-        <p className="mt-6 text-xl font-bold tracking-wide text-slate-300">
-          Cargando pantalla de turnos…
-        </p>
-      </div>
+      <LoadingState
+        variant="page"
+        tone="inverted"
+        label="Cargando pantalla de turnos…"
+        className="min-h-screen bg-slate-950 text-white"
+      />
     );
   }
 

@@ -17,6 +17,7 @@ import { useTheme } from "./context/blackWhiteContext";
 import { Bounce, ToastContainer } from "react-toastify";
 import { SidebarProvider } from "./context/sidebarContext";
 import { PrivateRoutes } from "./components/PrivateRoutes";
+import LoadingState from "./components/common/LoadingState";
 import { UserProfileProvider } from "./context/userProfileContext";
 import { NotificationProvider } from "@/context/notificationContext.tsx";
 
@@ -39,9 +40,9 @@ function AppRoutes() {
       <Routes>
         {/* Rutas públicas */}
         <Route path="/" element={<Login />} />
-        <Route path="/turnos/sede/:slug" element={<Suspense fallback={<p role="status" className="p-8 text-center">Cargando solicitud de turno…</p>}><TurnoRequestPage /></Suspense>} />
-        <Route path="/turnos/ticket/:token" element={<Suspense fallback={<p role="status" className="p-8 text-center">Cargando ticket…</p>}><TurnoTicketPage /></Suspense>} />
-        <Route path="/turnos/tv/:slug" element={<Suspense fallback={<p role="status" className="p-8 text-center text-white bg-slate-900 min-h-screen">Cargando pantalla de turnos…</p>}><TurnoTvPage /></Suspense>} />
+        <Route path="/turnos/sede/:slug" element={<Suspense fallback={<LoadingState variant="page" label="Cargando solicitud de turno…" />}><TurnoRequestPage /></Suspense>} />
+        <Route path="/turnos/ticket/:token" element={<Suspense fallback={<LoadingState variant="page" label="Cargando ticket…" />}><TurnoTicketPage /></Suspense>} />
+        <Route path="/turnos/tv/:slug" element={<Suspense fallback={<LoadingState variant="page" tone="inverted" label="Cargando pantalla de turnos…" className="min-h-screen bg-slate-950 text-white" />}><TurnoTvPage /></Suspense>} />
         {/* Rutas protegidas */}
         <Route element={<PrivateRoutes />}>
           <Route

@@ -13,6 +13,7 @@ import {
 } from "../Components/TurnoAtencionQueue";
 import { useTurnoAtencionLive } from "../hooks/useTurnoAtencionLive";
 import HeaderPage from "@/components/common/HeaderPage/HeaderPage";
+import LoadingState from "@/components/common/LoadingState";
 
 const ALLOWED_ROLES = [1, 10];
 
@@ -78,19 +79,6 @@ const TurnoAtencionPage = () => {
       </main>
     );
   }
-  if (!data && isLoading) {
-    return (
-      <main className="mx-auto max-w-7xl p-8">
-        <p
-          role="status"
-          className="text-sm font-semibold text-slate-600 dark:text-gray-300"
-        >
-          Cargando tu sesión de atención…
-        </p>
-      </main>
-    );
-  }
-
   return (
     <>
       <HeaderPage
@@ -114,6 +102,13 @@ const TurnoAtencionPage = () => {
         }
       />
       <main className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-8">
+        {!data && isLoading ? (
+          <LoadingState
+            variant="page"
+            label="Cargando tu sesión de atención…"
+            description="Estamos consultando módulos, servicios y la cola de turnos de tu sede."
+          />
+        ) : null}
         {(error || optionsError) && (
           <div
             role="alert"
@@ -131,10 +126,10 @@ const TurnoAtencionPage = () => {
           </div>
         )}
 
-        {optionsLoading ? (
-          <p role="status">Cargando módulos y servicios…</p>
+        {optionsLoading && data ? (
+          <LoadingState variant="inline" label="Cargando módulos y servicios…" />
         ) : null}
-        {!data?.hasActiveSession ? (
+        {!data && isLoading ? null : !data?.hasActiveSession ? (
           <TurnoAtencionSessionSetup />
         ) : (
           <>

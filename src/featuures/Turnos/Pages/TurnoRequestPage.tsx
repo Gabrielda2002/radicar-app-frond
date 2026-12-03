@@ -4,10 +4,10 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  LoaderCircle,
   MapPin,
 } from "lucide-react";
 import Button from "@/components/common/Ui/Button";
+import LoadingState from "@/components/common/LoadingState";
 import type { ITurnoSedeConfig } from "@/models/ITurnos";
 import TurnoPublicLayout from "../Components/TurnoPublicLayout";
 import TurnoNotice from "../Components/TurnoNotice";
@@ -308,16 +308,7 @@ const TurnoRequestPage = () => {
               </Button>
             </>
           ) : (
-            <p
-              role="status"
-              className="flex items-center gap-3 text-sm text-slate-500"
-            >
-              <LoaderCircle
-                className="h-5 w-5 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-              Consultando la sede…
-            </p>
+            <LoadingState variant="section" label="Consultando la sede…" />
           )}
         </section>
       )}

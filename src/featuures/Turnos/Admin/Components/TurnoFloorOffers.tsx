@@ -4,6 +4,7 @@ import * as Yup from "yup";
 import { toast } from "react-toastify";
 import Button from "@/components/common/Ui/Button";
 import Input from "@/components/common/Ui/Input";
+import LoadingState from "@/components/common/LoadingState";
 import type {
   ITurnoFloorAdmin,
   TurnoFloorOfferInput,
@@ -138,7 +139,7 @@ const TurnoFloorOffers = ({
         </div>
       ) : null}
       {snapshot?.isLoading ? (
-        <p role="status">Cargando servicios del piso…</p>
+        <LoadingState variant="section" label="Cargando servicios del piso…" />
       ) : null}
       {snapshot?.data && !canEdit ? (
         snapshot.data.length ? (
