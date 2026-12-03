@@ -2,6 +2,7 @@ import useAnimation from '@/hooks/useAnimations';
 import { useBlockScroll } from '@/hooks/useBlockScroll';
 import clsx from 'clsx';
 import React from 'react'
+import { createPortal } from 'react-dom';
 
 interface ModalProps {
     isOpen: boolean;
@@ -44,8 +45,7 @@ const Modal: React.FC<ModalProps> = ({
 
     if (!isOpen) return null;
 
-  return (
-    <>
+  return createPortal(
       <section 
         className={clsx(
             "fixed inset-0 z-50 flex justify-center pt-16 transition-opacity duration-300 bg-opacity-50 backdrop-blur-sm",
@@ -63,9 +63,9 @@ const Modal: React.FC<ModalProps> = ({
         >
             {children}
         </div>
-      </section>
-    </>
-  )
+      </section>,
+      document.body
+  );
 }
 
 export default Modal

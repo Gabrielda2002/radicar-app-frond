@@ -40,6 +40,11 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
   onNavigateToItem,
 }) => {
   const [resolvingItemId, setResolvingItemId] = useState<number | null>(null);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+
+  const toggleGroup = (key: string) => {
+    setExpandedGroups((previous) => ({ ...previous, [key]: !previous[key] }));
+  };
 
   const handleItemClick = async (item: IDuplicateItemDetail) => {
     const tipoItem = SOURCE_TABLE_TO_TYPE[item.source_table];
@@ -164,7 +169,7 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
   return (
     <section className="mt-10 mb-6">
       {/* Header Informativo */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50 rounded-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-gray-200 dark:bg-gray-700 border border-gray-200 dark:border-gray-700 rounded-xl">
         <div className="flex items-start gap-3">
           <div className="p-2 bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 rounded-lg shrink-0 mt-0.5">
             <AlertTriangle className="w-5 h-5" />
@@ -174,7 +179,7 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
               <h3 className="text-base font-bold text-gray-900 dark:text-white">
                 Números de Inventario Duplicados
               </h3>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white text-gray-800 dark:bg-gray-500 dark:text-gray-100 border border-white dark:border-gray-500">
                 {groups.length} {groups.length === 1 ? "número repetido" : "números repetidos"} ({totalConflicts} items)
               </span>
             </div>
@@ -187,29 +192,41 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
 
       {/* Grid de Grupos Duplicados */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 items-start">
-        {groups.map((group, groupIdx) => (
-          <div
-            key={`${group.inventoryNumber}-${groupIdx}`}
-            className="flex flex-col p-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm hover:shadow-md transition-shadow"
+        {groups.map((group) => {
+          const groupKey = group.inventoryNumber;
+          const isExpanded = Boolean(expandedGroups[groupKey]);
+
+          return (
+            <div
+            key={groupKey}
+            className="flex flex-col overflow-hidden bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm dark:shadow-gray-700 hover:shadow-lg dark:hover:shadow-gray-700 transition-all duration-300 ease-in-out hover:-translate-y-1"
           >
             {/* Header del grupo */}
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100 dark:border-gray-700">
-              <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label={`${isExpanded ? "Ocultar" : "Mostrar"} conflictos para el inventario ${group.inventoryNumber}`}
+              aria-expanded={isExpanded}
+              onClick={() => toggleGroup(groupKey)}
+              className={`w-full p-4 flex items-center justify-between gap-3 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 ${isExpanded ? "border-b border-gray-100 dark:border-gray-700" : ""}`}
+            >
+              <span className="flex items-center gap-2 min-w-0">
                 <Tag className="w-4 h-4 text-indigo-500" />
                 <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
                   N° Inventario:
                 </span>
-                <span className="font-mono text-sm font-bold text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800/50">
+                <span className="font-mono text-sm font-bold text-gray-600 dark:text-gray-200 bg-gray-200 dark:bg-gray-700 px-2 py-0.5 rounded-full border border-indigo-100 dark:border-gray-700">
                   {group.inventoryNumber}
                 </span>
-              </div>
-              <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-100/70 dark:bg-amber-950/60 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800/40">
+              </span>
+              <span className="text-xs font-semibold text-gray-800 dark:text-gray-300 bg-orange-200/70 dark:bg-amber-900 px-2 py-0.5 rounded-full border border-amber-100/70 dark:border-amber-800/40">
                 {group.occurrences} en conflicto
               </span>
-            </div>
+              <ChevronRight aria-hidden="true" className={`w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0 transition-transform duration-200 ${isExpanded ? "rotate-90 text-indigo-500 dark:text-indigo-400" : ""}`} />
+            </button>
 
             {/* Listado de items en conflicto */}
-            <div className="space-y-2">
+            {isExpanded && (
+              <div className="p-4 space-y-2">
               {group.items.map((item, itemIdx) => {
                 const tipoItem = SOURCE_TABLE_TO_TYPE[item.source_table];
                 const typeMeta = tipoItem
@@ -251,7 +268,7 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
                       </div>
 
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate group-hover:gray-600 dark:group-hover:text-gray-100 transition-colors">
                           {item.name || "Item sin descripción"}
                         </p>
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
@@ -284,9 +301,11 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
                   </button>
                 );
               })}
+              </div>
+            )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
