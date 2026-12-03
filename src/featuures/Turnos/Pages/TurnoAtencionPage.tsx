@@ -12,6 +12,7 @@ import {
   TurnoCallHistory,
 } from "../Components/TurnoAtencionQueue";
 import { useTurnoAtencionLive } from "../hooks/useTurnoAtencionLive";
+import HeaderPage from "@/components/common/HeaderPage/HeaderPage";
 
 const ALLOWED_ROLES = [1, 10];
 
@@ -91,172 +92,169 @@ const TurnoAtencionPage = () => {
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-8">
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5 dark:border-gray-700">
-        <div>
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-teal-700 dark:text-teal-300">
-            Operación presencial
-          </p>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Atención de turnos
-          </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-gray-300">
-            Gestioná la cola de acuerdo con el orden de prioridad y llegada.
-          </p>
-        </div>
-        <Button
-          type="button"
-          onClick={() => void Promise.all([loadOptions(), loadState()])}
-          variant="outline"
-          isLoading={isLoading || optionsLoading}
-          disabled={isMutating}
-          icon={<RefreshCw className="h-4 w-4" />}
-          className="gap-2 rounded-lg border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-        >
-          Actualizar
-        </Button>
-      </header>
-
-      {(error || optionsError) && (
-        <div
-          role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200"
-        >
-          {error || optionsError}
+    <>
+      <HeaderPage
+        title="Atención de turnos"
+        breadcrumb={[
+          { label: "Inicio", path: "/" },
+          { label: "Atencion de turnos", path: "/" },
+        ]}
+        actions={
           <Button
             type="button"
-            variant="outline"
-            disabled={isMutating || isLoading || optionsLoading}
             onClick={() => void Promise.all([loadOptions(), loadState()])}
+            variant="outline"
+            isLoading={isLoading || optionsLoading}
+            disabled={isMutating}
+            icon={<RefreshCw className="h-4 w-4" />}
+            className="gap-2 rounded-lg border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
           >
-            Reintentar consulta
+            Actualizar
           </Button>
-        </div>
-      )}
-
-      {optionsLoading ? (
-        <p role="status">Cargando módulos y servicios…</p>
-      ) : null}
-      {!data?.hasActiveSession ? (
-        <TurnoAtencionSessionSetup />
-      ) : (
-        <>
-          <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-100 bg-teal-50/70 p-5 dark:border-teal-900 dark:bg-teal-950/40">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">
-                Sesión activa
-              </p>
-              <h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-                {data.session?.modulo.code} · {data.session?.modulo.name}
-                {data.session?.modulo.floor
-                  ? ` - ${data.session.modulo.floor.name}`
-                  : ""}
-              </h2>
-              <p className="mt-1 text-sm">
-                {activeModule
-                  ? `Sede: ${activeModule.headquarterName}`
-                  : "Consulta las opciones para conocer la sede del módulo."}
-              </p>
-              <div className="mt-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-gray-400">
-                  Servicios que atiende
-                </p>
-                <ul
-                  aria-label="Servicios que atiende el módulo"
-                  className="mt-2 space-y-2 border-l-2 border-teal-400 pl-3 dark:border-teal-600"
-                >
-                  {data.session?.services.map((service) => (
-                    <li
-                      key={service.id}
-                      className="flex items-start gap-2 text-sm font-semibold leading-snug text-slate-700 dark:text-gray-200"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400"
-                      />
-                      <span>{service.name}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <div className="text-right">
-              <Button
-                type="button"
-                onClick={() => void closeSession()}
-                disabled={isMutating || Boolean(data.activeTurn)}
-                variant="outline"
-                className="border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
-              >
-                Cerrar sesión
-              </Button>
-              {data.activeTurn && (
-                <p className="mt-2 text-xs text-slate-500 dark:text-gray-400">
-                  Resuelve el turno activo antes de cerrar.
-                </p>
-              )}
-            </div>
-          </section>
-
-          <div className="grid items-start gap-6 min-[1180px]:grid-cols-[minmax(0,1.1fr)_minmax(24rem,0.9fr)]">
-            <div className="min-w-0">
-              {data.activeTurn ? (
-                <ActiveTurnCard
-                  turn={data.activeTurn}
-                  isMutating={
-                    isMutating ||
-                    isLoading ||
-                    optionsLoading ||
-                    Boolean(optionsError)
-                  }
-                  cancelReason={cancelReason}
-                  setCancelReason={setCancelReason}
-                  transferServiceId={
-                    transferOptions.some(
-                      (service) => service.id === Number(transferServiceId),
-                    )
-                      ? transferServiceId
-                      : ""
-                  }
-                  setTransferServiceId={setTransferServiceId}
-                  transferOptions={transferOptions}
-                  onAction={handleAction}
-                />
-              ) : (
-                <section className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center dark:border-gray-700 dark:bg-gray-800">
-                  <p className="text-sm font-semibold text-slate-500 dark:text-gray-400">
-                    No tenés un turno activo.
-                  </p>
-                  <Button
-                    type="button"
-                    onClick={() => void handleAction("LLAMAR")}
-                    disabled={isMutating || isLoading}
-                    size="lg"
-                    className="mt-4"
-                    icon={<PhoneCall className="h-4 w-4" />}
-                  >
-                    {isMutating ? "Llamando…" : "Llamar siguiente"}
-                  </Button>
-                </section>
-              )}
-            </div>
-
-            <div className="min-w-0">
-              <TurnoCallHistory callHistory={data.callHistory} />
-            </div>
-            <TurnoAtencionQueue
-              key={data.session?.id}
-              data={data}
-              headquarterSlug={activeModule?.headquarterSlug}
-              canCall={!data.activeTurn && !isMutating && !isLoading}
-              onCall={(turnoId) =>
-                void performAction({ action: "LLAMAR", turnoId })
-              }
-            />
+        }
+      />
+      <main className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-8">
+        {(error || optionsError) && (
+          <div
+            role="alert"
+            className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200"
+          >
+            {error || optionsError}
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isMutating || isLoading || optionsLoading}
+              onClick={() => void Promise.all([loadOptions(), loadState()])}
+            >
+              Reintentar consulta
+            </Button>
           </div>
-        </>
-      )}
-    </main>
+        )}
+
+        {optionsLoading ? (
+          <p role="status">Cargando módulos y servicios…</p>
+        ) : null}
+        {!data?.hasActiveSession ? (
+          <TurnoAtencionSessionSetup />
+        ) : (
+          <>
+            <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-100 bg-teal-50/70 p-5 dark:border-teal-900 dark:bg-teal-950/40">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">
+                  Sesión activa
+                </p>
+                <h2 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
+                  {data.session?.modulo.code} · {data.session?.modulo.name}
+                  {data.session?.modulo.floor
+                    ? ` - ${data.session.modulo.floor.name}`
+                    : ""}
+                </h2>
+                <p className="mt-1 text-sm">
+                  {activeModule
+                    ? `Sede: ${activeModule.headquarterName}`
+                    : "Consulta las opciones para conocer la sede del módulo."}
+                </p>
+                <div className="mt-4">
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-gray-400">
+                    Servicios que atiende
+                  </p>
+                  <ul
+                    aria-label="Servicios que atiende el módulo"
+                    className="mt-2 space-y-2 border-l-2 border-teal-400 pl-3 dark:border-teal-600"
+                  >
+                    {data.session?.services.map((service) => (
+                      <li
+                        key={service.id}
+                        className="flex items-start gap-2 text-sm font-semibold leading-snug text-slate-700 dark:text-gray-200"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600 dark:bg-teal-400"
+                        />
+                        <span>{service.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+              <div className="text-right">
+                <Button
+                  type="button"
+                  onClick={() => void closeSession()}
+                  disabled={isMutating || Boolean(data.activeTurn)}
+                  variant="outline"
+                  className="border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                >
+                  Cerrar sesión
+                </Button>
+                {data.activeTurn && (
+                  <p className="mt-2 text-xs text-slate-500 dark:text-gray-400">
+                    Resuelve el turno activo antes de cerrar.
+                  </p>
+                )}
+              </div>
+            </section>
+
+            <div className="grid items-start gap-6 min-[1180px]:grid-cols-[minmax(0,1.1fr)_minmax(24rem,0.9fr)]">
+              <div className="min-w-0">
+                {data.activeTurn ? (
+                  <ActiveTurnCard
+                    turn={data.activeTurn}
+                    isMutating={
+                      isMutating ||
+                      isLoading ||
+                      optionsLoading ||
+                      Boolean(optionsError)
+                    }
+                    cancelReason={cancelReason}
+                    setCancelReason={setCancelReason}
+                    transferServiceId={
+                      transferOptions.some(
+                        (service) => service.id === Number(transferServiceId),
+                      )
+                        ? transferServiceId
+                        : ""
+                    }
+                    setTransferServiceId={setTransferServiceId}
+                    transferOptions={transferOptions}
+                    onAction={handleAction}
+                  />
+                ) : (
+                  <section className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-8 text-center dark:border-gray-700 dark:bg-gray-800">
+                    <p className="text-sm font-semibold text-slate-500 dark:text-gray-400">
+                      No tenés un turno activo.
+                    </p>
+                    <Button
+                      type="button"
+                      onClick={() => void handleAction("LLAMAR")}
+                      disabled={isMutating || isLoading}
+                      size="lg"
+                      className="mt-4"
+                      icon={<PhoneCall className="h-4 w-4" />}
+                    >
+                      {isMutating ? "Llamando…" : "Llamar siguiente"}
+                    </Button>
+                  </section>
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <TurnoCallHistory callHistory={data.callHistory} />
+              </div>
+              <TurnoAtencionQueue
+                key={data.session?.id}
+                data={data}
+                headquarterSlug={activeModule?.headquarterSlug}
+                canCall={!data.activeTurn && !isMutating && !isLoading}
+                onCall={(turnoId) =>
+                  void performAction({ action: "LLAMAR", turnoId })
+                }
+              />
+            </div>
+          </>
+        )}
+      </main>
+    </>
   );
 };
 
