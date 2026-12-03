@@ -209,7 +209,7 @@ const TurnoAdminPage = () => {
         <div className="space-y-6">
           {canEdit ? (
             <TurnoSedeForm
-              key={selected.headquarterId}
+              key={`form-${selected.headquarterId}`}
               headquarterId={selected.headquarterId}
               headquarterName={selected.headquarterName}
               initial={selectedConfig}
@@ -235,7 +235,7 @@ const TurnoAdminPage = () => {
           )}
           {selectedConfig ? (
             <TurnoPublicLinks
-              key={selected.headquarterId}
+              key={`links-${selected.headquarterId}`}
               slug={selectedConfig.slug}
               headquarterId={selected.headquarterId}
               isFloorRoutingEnabled={selectedConfig.isFloorRoutingEnabled}
@@ -265,7 +265,7 @@ const TurnoAdminPage = () => {
           ) : null}
           {selectedConfig ? (
             <TurnoModulosSection
-              key={selected.headquarterId}
+              key={`modules-${selected.headquarterId}`}
               headquarterId={selected.headquarterId}
               headquarterName={selected.headquarterName}
               canEdit={canEdit}
