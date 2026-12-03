@@ -33,7 +33,7 @@ const titles = [
   "Completa tus datos.",
   "¿Qué trámite vas a realizar?",
   "¿Qué servicio necesitas?",
-  "¿Requieres atención prioritaria?",
+  "¿Cuál de estas condiciones aplica para usted?",
   "Revisa tu solicitud.",
 ];
 

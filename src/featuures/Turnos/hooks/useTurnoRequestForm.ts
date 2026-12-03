@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import * as Yup from "yup";
 import type { ITurnoRequestForm, ITurnoSedeConfig, TurnoIssueResultType } from "@/models/ITurnos";
 import { getTurnoError } from "../services/turnos.service";
+import { getTurnoPriority } from "../utils/turnoPriority";
 import { useStoreTurnoRequest } from "../store/useStoreTurnoRequest";
 
 const identitySchema = Yup.object({
@@ -30,9 +31,15 @@ const detailsSchema = Yup.object({
 });
 
 const prioritySchema = Yup.object({
-  priority: Yup.string()
-    .oneOf(["GENERAL", "PRIORITARIO"])
-    .required("Responde si requieres atención prioritaria"),
+  priorityCondition: Yup.string()
+    .oneOf([
+      "ADULTO_MAYOR",
+      "GESTANTE",
+      "DISCAPACIDAD",
+      "NINO_EN_BRAZOS",
+      "NINGUNA",
+    ])
+    .required("Selecciona la condición que aplica"),
 });
 
 const getLocation = (): Promise<GeolocationPosition> =>
@@ -135,7 +142,7 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
       );
       const requiresService =
         classification?.requiresServiceSelection !== false;
-      if (!values.classification || !values.priority) return;
+      if (!values.classification || !values.priorityCondition) return;
       if (requiresService && !values.serviceId) return;
       const skip = import.meta.env.DEV && skipLocation.current;
       setIsLocating(!skip);
@@ -150,7 +157,7 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
         documentTypeId: Number(values.documentTypeId),
         name: values.name.trim(),
         phoneNumber: values.phoneNumber.trim(),
-        priority: values.priority,
+        priority: getTurnoPriority(values.priorityCondition),
         ...(position
           ? {
               userLatitude: position.coords.latitude,
@@ -183,7 +190,7 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
       phoneNumber: "",
       classification: "",
       serviceId: "",
-      priority: "",
+      priorityCondition: "",
     },
     validationSchema:
       step === 0

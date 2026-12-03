@@ -1,5 +1,6 @@
 import { MapPin } from "lucide-react";
 import type { ITurnoSedeConfig, ITurnoRequestForm } from "@/models/ITurnos";
+import { getTurnoPriorityLabel } from "../utils/turnoPriority";
 
 interface TurnoRequestSummaryProps {
   values: ITurnoRequestForm;
@@ -54,10 +55,10 @@ const TurnoRequestSummary = ({
         ) : null}
         <div className="flex items-center justify-between gap-5 py-3 text-sm">
           <dt className="shrink-0 text-slate-500 dark:text-gray-400">
-            Atención
+            Condición
           </dt>
           <dd className="text-right font-medium">
-            {values.priority === "PRIORITARIO" ? "Prioritaria" : "General"}
+            {getTurnoPriorityLabel(values.priorityCondition) || "General"}
           </dd>
         </div>
       </dl>
