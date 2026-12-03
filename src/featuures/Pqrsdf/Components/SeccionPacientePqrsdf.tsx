@@ -78,7 +78,6 @@ const SeccionPacientePqrsdf: React.FC<SeccionPacientePqrsdfProps> = ({
         <div className="absolute right-6 top-4 max-sm:right-3 max-sm:top-3">
           <Suspense fallback={<span className="text-sm text-gray-500">Cargando...</span>}>
             <ModalPatient
-              id={patient.id}
               paciente={patient}
               buttonText="Editar"
               onSuccess={selectPatient}
@@ -91,10 +90,10 @@ const SeccionPacientePqrsdf: React.FC<SeccionPacientePqrsdfProps> = ({
           <span>No se encontró un paciente con este documento.</span>
           <Suspense fallback={<span className="text-sm text-gray-500">Cargando...</span>}>
             <ModalPatient
-              id={null}
-              paciente={null}
-              initialDocumentNumber={query.documentNumber}
-              initialDocumentType={query.documentType}
+              initialValues={{
+                documentNumber: query.documentNumber,
+                documentType: query.documentType,
+              }}
               buttonText="Registrar Paciente"
               onSuccess={selectPatient}
             />

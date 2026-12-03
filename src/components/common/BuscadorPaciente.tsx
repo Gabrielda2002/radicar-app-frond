@@ -15,8 +15,16 @@ interface BuscadorPacienteProps {
   disabled?: boolean;
   patientResultClassName?: string;
   renderPatientInfo?: (patient: IPacientes) => React.ReactNode;
-  renderNotFound?: (searchQuery: { documentNumber: string; documentType?: string }, refreshSearch: () => Promise<void>, selectPatient: (patient: IPacientes) => void) => React.ReactNode;
-  renderPatientActions?: (patient: IPacientes, refreshSearch: () => Promise<void>, selectPatient: (patient: IPacientes) => void) => React.ReactNode;
+  renderNotFound?: (
+    searchQuery: { documentNumber: string; documentType?: string },
+    refreshSearch: () => Promise<void>,
+    selectPatient: (patient: IPacientes) => void,
+  ) => React.ReactNode;
+  renderPatientActions?: (
+    patient: IPacientes,
+    refreshSearch: () => Promise<void>,
+    selectPatient: (patient: IPacientes) => void,
+  ) => React.ReactNode;
 }
 
 const BuscadorPaciente: React.FC<BuscadorPacienteProps> = ({
@@ -35,11 +43,11 @@ const BuscadorPaciente: React.FC<BuscadorPacienteProps> = ({
   const [notFound, setNotFound] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
 
-  const { dataDocument: data, fetchDocument } = useLazyFetchTypeDocument()
+  const { dataDocument: data, fetchDocument } = useLazyFetchTypeDocument();
 
   useEffect(() => {
-    fetchDocument()
-  }, [fetchDocument])
+    fetchDocument();
+  }, [fetchDocument]);
 
   const executeSearch = async () => {
     if (!documento.trim()) {
@@ -56,7 +64,7 @@ const BuscadorPaciente: React.FC<BuscadorPacienteProps> = ({
     try {
       const response = await api.post("/pacientes-documento", {
         documentNumber: documento,
-        documentType: typeDocument
+        documentType: typeDocument,
       });
 
       if (response.status === 200 && response.data) {
@@ -73,7 +81,9 @@ const BuscadorPaciente: React.FC<BuscadorPacienteProps> = ({
         toast.error(responseData?.message || "Paciente no encontrado");
       } else {
         setNotFound(false);
-        setSearchError("Error al buscar el paciente. Verifique la conexión e intente nuevamente.");
+        setSearchError(
+          "Error al buscar el paciente. Verifique la conexión e intente nuevamente.",
+        );
       }
       setPaciente(null);
     } finally {
@@ -135,9 +145,9 @@ const BuscadorPaciente: React.FC<BuscadorPacienteProps> = ({
         <div>
           <Select
             label="Documento"
-            options={data.map(a => ({
+            options={data.map((a) => ({
               value: a.id,
-              label: a.name
+              label: a.name,
             }))}
             value={typeDocument}
             name="typeDocument"
@@ -160,19 +170,32 @@ const BuscadorPaciente: React.FC<BuscadorPacienteProps> = ({
       </div>
 
       {paciente && (
-        <div className={patientResultClassName ?? "p-3 bg-green-50 border border-green-200 rounded-md dark:bg-green-900/20 dark:border-green-800"}>
-          {renderPatientInfo ? renderPatientInfo(paciente) : defaultPatientInfo(paciente)}
-          {!disabled && renderPatientActions?.(paciente, executeSearch, selectPatient)}
+        <div
+          className={
+            patientResultClassName ??
+            "p-3 bg-green-50 border border-green-200 rounded-md dark:bg-green-900/20 dark:border-green-800"
+          }
+        >
+          {renderPatientInfo
+            ? renderPatientInfo(paciente)
+            : defaultPatientInfo(paciente)}
+          {!disabled &&
+            renderPatientActions?.(paciente, executeSearch, selectPatient)}
         </div>
       )}
       {searchError && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">{searchError}</p>
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {searchError}
+        </p>
       )}
-      {notFound && !paciente && !disabled && renderNotFound?.(
-        { documentNumber: documento, documentType: typeDocument },
-        executeSearch,
-        selectPatient
-      )}
+      {notFound &&
+        !paciente &&
+        !disabled &&
+        renderNotFound?.(
+          { documentNumber: documento, documentType: typeDocument },
+          executeSearch,
+          selectPatient,
+        )}
     </div>
   );
 };

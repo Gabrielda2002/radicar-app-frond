@@ -82,7 +82,7 @@ const TablaPatient = ({ hidePageHeader = false }: TablaPatientProps) => {
       header: "Acciones",
       size: "md" as const,
       render: (item) => (
-        <ModalPaciente id={item.id} paciente={item} onSuccess={refetch} />
+        <ModalPaciente paciente={item} onSuccess={refetch} />
       )
     }
   ];
@@ -124,7 +124,7 @@ const TablaPatient = ({ hidePageHeader = false }: TablaPatientProps) => {
               <ModalUploadPatients />
             )}
             <Suspense fallback={<LoadingSpinner />}>
-              <ModalPaciente id={null} paciente={null} onSuccess={refetch} />
+              <ModalPaciente onSuccess={refetch} />
             </Suspense>
           </div>
         </section>
