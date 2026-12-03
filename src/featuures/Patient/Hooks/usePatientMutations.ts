@@ -1,60 +1,78 @@
+import axios from "axios";
 import { api } from "@/utils/api-config";
 import { useState } from "react";
+import type { IPacientes } from "@/models/IPacientes";
+
+type PatientPayload = Record<string, unknown>;
 
 interface UsePatientMutationsReturn {
-    loading: boolean;
-    error: string | null;
-    createPatient: (data: Object, onSuccess: () => void) => Promise<any>;
-    updatePatient: (data: Object, id: number, onSuccess: () => void) => Promise<any>;
+  loading: boolean;
+  error: string | null;
+  createPatient: (
+    data: PatientPayload,
+    onSuccess: (patient: IPacientes) => void,
+  ) => Promise<void>;
+  updatePatient: (
+    data: PatientPayload,
+    id: number,
+    onSuccess: (patient: IPacientes) => void,
+  ) => Promise<void>;
 }
 
 export const usePatientMutations = (): UsePatientMutationsReturn => {
-    const [loading, setLoading] = useState<boolean>(false);
-    const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-    const createPatient = async (data: Object, onSuccess: () => void) => {
-        try {
-            
-            setLoading(true);
-            const response = await api.post("/patient" , data);
+  const createPatient = async (
+    data: PatientPayload,
+    onSuccess: (patient: IPacientes) => void,
+  ) => {
+    try {
+      setLoading(true);
+      const response = await api.post<IPacientes>("/patient", data);
 
-            if (response.status === 200 || response.status === 201) {
-                setError(null);
-                onSuccess();
-            }
+      if (response.status === 200 || response.status === 201) {
+        setError(null);
+        onSuccess(response.data);
+      }
+    } catch (error: unknown) {
+      setError(getPatientErrorMessage(error, "crear"));
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        } catch (error: any) {
-            if (error.response.status === 500) {
-                setError("Error del servidor, por favor intente más tarde.");
-            }else {
-                setError(error.response.data.message);
-            }
-        }finally{
-            setLoading(false);
-        }
+  const updatePatient = async (
+    data: PatientPayload,
+    id: number,
+    onSuccess: (patient: IPacientes) => void,
+  ) => {
+    try {
+      setLoading(true);
+      const response = await api.put<IPacientes>(`/table/patient/${id}`, data);
+
+      if (response.status === 200 || response.status === 201) {
+        setError(null);
+        onSuccess(response.data);
+      }
+    } catch (error: unknown) {
+      setError(getPatientErrorMessage(error, "actualizar"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { loading, error, createPatient, updatePatient };
+};
+
+const getPatientErrorMessage = (error: unknown, action: string): string => {
+  if (axios.isAxiosError<{ message?: string }>(error)) {
+    if (error.response?.status === 500) {
+      return "Error del servidor, por favor intente mas tarde.";
     }
 
-    const updatePatient = async (data: Object, id: number, onSuccess: () => void) => {
-        try {
-            setLoading(true);
-            const response = await api.put(`/table/patient/${id}`, data);
+    return error.response?.data?.message || `Error al ${action} el paciente.`;
+  }
 
-            if (response.status === 200 || response.status === 201) {
-                setError(null);
-                onSuccess();
-            }
-
-        } catch (error: any) {
-            if (error.response.status === 500) {
-                setError("Error del servidor, por favor intente más tarde.");
-            } else {
-                setError(error.response.data.message);
-            }
-        } finally {
-            setLoading(false);
-        }
-    }
-
-    return { loading, error, createPatient, updatePatient };
-
-}
+  return `Error inesperado al ${action} el paciente.`;
+};

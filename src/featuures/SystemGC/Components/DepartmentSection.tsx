@@ -70,7 +70,7 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
           isExpanded ? "max-h-[5000px] opacity-100" : "max-h-0 overflow-hidden opacity-0"
         }`}
       >
-        <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {folders.map((folder) => {
             const CustomIcon = getIconForFolder(folder);
 
@@ -78,7 +78,7 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
               <div
                 key={folder.id}
                 onClick={() => navigateToFolder(folder.id.toString(), folder.name)}
-                className="group relative flex min-h-28 cursor-pointer flex-col overflow-visible rounded-xl border-gray-200 bg-white p-3 text-left shadow-sm transition-all duration-200 hover:z-30 hover:border-teal-300 hover:shadow-lg dark:border-gray-700 dark:bg-gray-800 dark:hover:border-teal-400 dark:hover:bg-gray-800 dark:hover:shadow-gray-500/30"
+                className="group relative flex min-h-28 cursor-pointer flex-col overflow-visible rounded-xl border-gray-200 bg-white p-3 text-left shadow-md transition-all duration-200 hover:z-30 hover:border-teal-300 hover:shadow-xl dark:border-gray-700 dark:bg-gray-800 dark:shadow-gray-700 dark:hover:border-teal-400 dark:hover:bg-gray-800 dark:hover:shadow-black/50"
               >
                 <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100 text-gray-700 dark:bg-gray-900 dark:text-gray-300">
                   {CustomIcon ? <CustomIcon className="h-6 w-6" /> : <FolderIcon className="h-6 w-6" />}

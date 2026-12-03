@@ -11,7 +11,7 @@ import Input from "@/components/common/Ui/Input";
 import Select from "@/components/common/Ui/Select";
 import type { SelectOption } from "@/components/common/Ui/Select";
 import Textarea from "@/components/common/Ui/Textarea";
-import BuscadorPaciente from "@/components/common/BuscadorPaciente";
+import SeccionPacientePqrsdf from "@/featuures/Pqrsdf/Components/SeccionPacientePqrsdf";
 import useFetchCups from "@/hooks/useFetchCups";
 import { useStorePqrsdf } from "@/featuures/Pqrsdf/store/useStorePqrsdf";
 import {
@@ -279,56 +279,29 @@ const PqrsdfFormulario: React.FC<PqrsdfFormularioProps> = ({
         duration={300}
       />
 
-      <div className="px-4 pb-8 mx-auto max-w-6xl">
-        <form onSubmit={formik.handleSubmit} className="space-y-8">
-          {/* ── Sección 1: Datos del Paciente ── */}
+      <div className="px-4 pb-8 mx-auto max-w-6xl space-y-8">
+        {isEditMode ? (
           <section className="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
-            {isEditMode ? (
-              <>
-                <h5 className="mb-4 text-xl font-semibold text-blue-500 dark:text-gray-200">
-                  Datos del Paciente:
-                </h5>
-                <div className="p-3 bg-green-50 border border-green-200 rounded-md dark:bg-green-900/20 dark:border-green-800">
-                  <p className="text-sm font-medium text-green-800 dark:text-green-200">
-                    Paciente:{" "}
-                    <span className="font-semibold">
-                      {initialData?.patientName}
-                    </span>
-                  </p>
-                  <p className="text-xs text-green-600 dark:text-green-300">
-                    Documento: {initialData?.patientDocument}
-                  </p>
-                  <p className="text-xs text-green-600 dark:text-green-300">
-                    Documento: {initialData?.patientDocument}
-                  </p>
-                </div>
-              </>
-            ) : (
-              <BuscadorPaciente
-                onPatientFound={handlePatientFound}
-                disabled={formik.isSubmitting}
-                renderPatientInfo={(patient) => (
-                  <>
-                    <p className="text-sm font-medium text-green-800 dark:text-green-200">
-                      Paciente encontrado:{" "}
-                      <span className="font-semibold">{patient.name}</span>
-                    </p>
-                    <p className="text-xs text-green-600 dark:text-green-300">
-                      Documento: {patient.documentNumber}
-                    </p>
-                    <p className="text-xs text-green-600 dark:text-green-300">
-                      Tipo de Documento: {patient?.documentRelation?.name}
-                    </p>
-                    <p className="text-xs text-green-600 dark:text-green-300">
-                      Convenio: {patient?.convenioRelation?.name}
-                    </p>
-                  </>
-                )}
-              />
-            )}
+            <h5 className="mb-4 text-xl font-semibold text-blue-500 dark:text-gray-200">
+              Datos del Paciente:
+            </h5>
+            <div className="p-3 bg-green-50 border border-green-200 rounded-md dark:bg-green-900/20 dark:border-green-800">
+              <p className="text-sm font-medium text-green-800 dark:text-green-200">
+                Paciente: <span className="font-semibold">{initialData?.patientName}</span>
+              </p>
+              <p className="text-xs text-green-600 dark:text-green-300">
+                Documento: {initialData?.patientDocument}
+              </p>
+            </div>
           </section>
-
-          {/* ── Sección 2: Tipo de Población ── */}
+        ) : (
+          <SeccionPacientePqrsdf
+            onPatientFound={handlePatientFound}
+            onPatientCleared={() => formik.setFieldValue("patientId", "")}
+            disabled={formik.isSubmitting}
+          />
+        )}
+        <form onSubmit={formik.handleSubmit} className="space-y-8">
           <section className="p-6 bg-white rounded-lg shadow dark:bg-gray-800">
             <h5 className="mb-4 text-xl font-semibold text-blue-500 dark:text-gray-200">
               Población:
