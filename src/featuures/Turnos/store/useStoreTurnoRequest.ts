@@ -10,6 +10,7 @@ import {
   createTurnoTicket,
   fetchTurnoConfig,
   getTurnoError,
+  getTurnoErrorStatus,
   verifyTurnoPatient,
 } from "../services/turnos.service";
 
@@ -22,6 +23,7 @@ interface ITurnoRequestData {
 interface UseStoreTurnoRequest {
   data: ITurnoRequestData;
   error: string | null;
+  errorStatus: number | null;
   isLoading: boolean;
   version: number;
   load: (slug: string) => Promise<void>;
@@ -41,6 +43,7 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
   (set, get) => ({
     data: emptyData,
     error: null,
+    errorStatus: null,
     isLoading: false,
     version: 0,
 
@@ -50,13 +53,18 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
         version,
         data: { ...emptyData, slug },
         error: null,
+        errorStatus: null,
         isLoading: true,
       });
       try {
         const config = await fetchTurnoConfig(slug);
         if (get().version === version) set({ data: { ...get().data, config } });
       } catch (error: unknown) {
-        if (get().version === version) set({ error: getTurnoError(error) });
+        if (get().version === version)
+          set({
+            error: getTurnoError(error),
+            errorStatus: getTurnoErrorStatus(error),
+          });
       } finally {
         if (get().version === version) set({ isLoading: false });
       }
@@ -65,14 +73,18 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
     verify: async (identity) => {
       if (get().isLoading) return null;
       const version = get().version + 1;
-      set({ version, error: null, isLoading: true });
+      set({ version, error: null, errorStatus: null, isLoading: true });
       try {
         const verification = await verifyTurnoPatient(identity);
         if (get().version !== version) return null;
         set({ data: { ...get().data, verification } });
         return verification;
       } catch (error: unknown) {
-        if (get().version === version) set({ error: getTurnoError(error) });
+        if (get().version === version)
+          set({
+            error: getTurnoError(error),
+            errorStatus: getTurnoErrorStatus(error),
+          });
         return null;
       } finally {
         if (get().version === version) set({ isLoading: false });
@@ -82,7 +94,7 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
     submit: async (request) => {
       if (get().isLoading) return null;
       const version = get().version + 1;
-      set({ version, error: null, isLoading: true });
+      set({ version, error: null, errorStatus: null, isLoading: true });
       try {
         // Recuperar primero evita repetir una emisión cuya respuesta se haya perdido.
         const current = await verifyTurnoPatient({
@@ -94,7 +106,11 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
           : await createTurnoTicket(request);
         return get().version === version ? result : null;
       } catch (error: unknown) {
-        if (get().version === version) set({ error: getTurnoError(error) });
+        if (get().version === version)
+          set({
+            error: getTurnoError(error),
+            errorStatus: getTurnoErrorStatus(error),
+          });
         return null;
       } finally {
         if (get().version === version) set({ isLoading: false });
@@ -105,6 +121,7 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
       set({
         data: { ...get().data, verification: null },
         error: null,
+        errorStatus: null,
         version: get().version + 1,
       }),
 
@@ -112,6 +129,7 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
       set({
         data: emptyData,
         error: null,
+        errorStatus: null,
         isLoading: false,
         version: get().version + 1,
       }),

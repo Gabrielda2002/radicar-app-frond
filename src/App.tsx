@@ -24,6 +24,7 @@ import { NotificationProvider } from "@/context/notificationContext.tsx";
 import SideBar from "./components/layout/sidebar/page/SideBar.tsx";
 
 const TurnoRequestPage = lazy(() => import("@/featuures/Turnos/Pages/TurnoRequestPage"));
+const TurnoAtrilPage = lazy(() => import("@/featuures/Turnos/Pages/TurnoAtrilPage"));
 const TurnoTicketPage = lazy(() => import("@/featuures/Turnos/Pages/TurnoTicketPage"));
 const TurnoTvPage = lazy(() => import("@/featuures/Turnos/Pages/TurnoTvPage"));
 
@@ -41,6 +42,7 @@ function AppRoutes() {
         {/* Rutas públicas */}
         <Route path="/" element={<Login />} />
         <Route path="/turnos/sede/:slug" element={<Suspense fallback={<LoadingState variant="page" label="Cargando solicitud de turno…" />}><TurnoRequestPage /></Suspense>} />
+        <Route path="/turnos/atril/:slug" element={<Suspense fallback={<LoadingState variant="page" label="Cargando atril de turnos…" />}><TurnoAtrilPage /></Suspense>} />
         <Route path="/turnos/ticket/:token" element={<Suspense fallback={<LoadingState variant="page" label="Cargando ticket…" />}><TurnoTicketPage /></Suspense>} />
         <Route path="/turnos/tv/:slug" element={<Suspense fallback={<LoadingState variant="page" tone="inverted" label="Cargando pantalla de turnos…" className="min-h-screen bg-slate-950 text-white" />}><TurnoTvPage /></Suspense>} />
         {/* Rutas protegidas */}

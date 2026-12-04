@@ -8,6 +8,7 @@ interface TurnoRequestSummaryProps {
   onEditClassification: () => void;
   onEditService: () => void;
   onEditPriority: () => void;
+  showGeolocationNotice?: boolean;
 }
 
 const TurnoRequestSummary = ({
@@ -16,6 +17,7 @@ const TurnoRequestSummary = ({
   onEditClassification,
   onEditService,
   onEditPriority,
+  showGeolocationNotice = true,
 }: TurnoRequestSummaryProps) => {
   const documentType = config.documentTypes.find(
     (type) => String(type.id) === values.documentTypeId,
@@ -91,13 +93,15 @@ const TurnoRequestSummary = ({
           Cambiar prioridad
         </button>
       </div>
-      <div className="flex items-start gap-3 p-4 text-sm leading-relaxed text-teal-900 bg-teal-50 border border-teal-100 rounded-xl dark:text-teal-200 dark:bg-teal-950/40 dark:border-teal-900">
-        <MapPin className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-        <p>
-          Al solicitar el turno, tu navegador pedirá acceso a tu ubicación para
-          confirmar que estás en la sede.
-        </p>
-      </div>
+      {showGeolocationNotice ? (
+        <div className="flex items-start gap-3 p-4 text-sm leading-relaxed text-teal-900 bg-teal-50 border border-teal-100 rounded-xl dark:text-teal-200 dark:bg-teal-950/40 dark:border-teal-900">
+          <MapPin className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <p>
+            Al solicitar el turno, tu navegador pedirá acceso a tu ubicación
+            para confirmar que estás en la sede.
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 };

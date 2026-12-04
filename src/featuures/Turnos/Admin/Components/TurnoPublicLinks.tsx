@@ -27,6 +27,12 @@ const TurnoPublicLinks = ({ slug, headquarterId, isFloorRoutingEnabled }: TurnoP
       url: `${origin}/turnos/sede/${encodedSlug}`,
     },
     {
+      key: "atril",
+      label: "Atril de turnos",
+      description: "Enlace para emitir turnos desde el equipo fijo de la sede.",
+      url: `${origin}/turnos/atril/${encodedSlug}`,
+    },
+    {
       key: "tv",
       label: "Pantalla de sala",
       description: "Enlace público para mostrar los turnos llamados.",
@@ -38,7 +44,13 @@ const TurnoPublicLinks = ({ slug, headquarterId, isFloorRoutingEnabled }: TurnoP
       description: "Versión compatible con navegadores de televisores antiguos.",
       url: `${origin}/turnos/tv-lite/${encodedSlug}${tvQuery}`,
     },
-  ].filter(({ key }) => key === "request" || !isFloorRoutingEnabled || floor);
+  ].filter(
+    ({ key }) =>
+      key === "request" ||
+      key === "atril" ||
+      !isFloorRoutingEnabled ||
+      Boolean(floor),
+  );
 
   const handleCopy = async (label: string, url: string) => {
     try {

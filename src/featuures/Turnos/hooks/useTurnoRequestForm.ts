@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { useFormik, type FormikHelpers } from "formik";
 import { useNavigate } from "react-router-dom";
 import * as Yup from "yup";
-import type { ITurnoRequestForm, ITurnoSedeConfig, TurnoIssueResultType } from "@/models/ITurnos";
+import type {
+  ITurnoCreatedTicket,
+  ITurnoRequest,
+  ITurnoRequestForm,
+  ITurnoSedeConfig,
+  TurnoIssueResultType,
+} from "@/models/ITurnos";
 import { getTurnoError } from "../services/turnos.service";
 import { getTurnoPriority } from "../utils/turnoPriority";
 import { useStoreTurnoRequest } from "../store/useStoreTurnoRequest";
@@ -69,11 +75,24 @@ const getLocation = (): Promise<GeolocationPosition> =>
     );
   });
 
-export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
+interface UseTurnoRequestFormOptions {
+  mode?: "public" | "atril";
+  onCredentialLost?: () => void;
+}
+
+export const useTurnoRequestForm = (
+  slug: string,
+  config: ITurnoSedeConfig,
+  options: UseTurnoRequestFormOptions = {},
+) => {
   const navigate = useNavigate();
+  const isAtril = options.mode === "atril";
+  const onCredentialLost = options.onCredentialLost;
   const [step, setStep] = useState<number>(0);
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const [issuedTicket, setIssuedTicket] =
+    useState<ITurnoCreatedTicket | null>(null);
   const [activeTicket, setActiveTicket] = useState<TurnoIssueResultType["activeTicket"]>();
   const classificationSchema = Yup.object({
     classification: Yup.string()
@@ -144,12 +163,15 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
         classification?.requiresServiceSelection !== false;
       if (!values.classification || !values.priorityCondition) return;
       if (requiresService && !values.serviceId) return;
-      const skip = import.meta.env.DEV && skipLocation.current;
-      setIsLocating(!skip);
-      const position = skip ? null : await getLocation();
-      if (!active.current) return;
-      setIsLocating(false);
-      const result = await submit({
+      let position: GeolocationPosition | null = null;
+      if (!isAtril) {
+        const skip = import.meta.env.DEV && skipLocation.current;
+        setIsLocating(!skip);
+        position = skip ? null : await getLocation();
+        if (!active.current) return;
+        setIsLocating(false);
+      }
+      const request: ITurnoRequest = {
         slug,
         ...(requiresService ? { serviceId: Number(values.serviceId) } : {}),
         classification: values.classification,
@@ -158,16 +180,25 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
         name: values.name.trim(),
         phoneNumber: values.phoneNumber.trim(),
         priority: getTurnoPriority(values.priorityCondition),
-        ...(position
-          ? {
-              userLatitude: position.coords.latitude,
-              userLongitude: position.coords.longitude,
-            }
-          : { skipGeolocation: true }),
-      });
-      if (!result || !active.current) return;
+      };
+      if (!isAtril) {
+        if (position) {
+          request.userLatitude = position.coords.latitude;
+          request.userLongitude = position.coords.longitude;
+        } else {
+          request.skipGeolocation = true;
+        }
+      }
+      const result = await submit(request);
+      if (!result || !active.current) {
+        if (isAtril && useStoreTurnoRequest.getState().errorStatus === 403)
+          onCredentialLost?.();
+        return;
+      }
       if (result.activeTicket) {
         setActiveTicket(result.activeTicket);
+      } else if (isAtril) {
+        setIssuedTicket(result.ticket);
       } else {
         const { token, floor, headquarter } = result.ticket;
         navigate(`/turnos/ticket/${encodeURIComponent(token)}`, {
@@ -244,9 +275,18 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
   };
 
   const submitWithoutLocation = () => {
-    if (!import.meta.env.DEV || formik.isSubmitting) return;
+    if (isAtril || !import.meta.env.DEV || formik.isSubmitting) return;
     skipLocation.current = true;
     void formik.submitForm();
+  };
+
+  const nextPatient = () => {
+    setIssuedTicket(null);
+    setActiveTicket(undefined);
+    setLocationError(null);
+    setStep(0);
+    formik.resetForm();
+    clearVerification();
   };
 
   const goToClassification = () => setStep(2);
@@ -265,6 +305,9 @@ export const useTurnoRequestForm = (slug: string, config: ITurnoSedeConfig) => {
     locationError,
     submitWithoutLocation,
     activeTicket,
+    issuedTicket,
+    isAtril,
+    nextPatient,
     clearVerification: () => {
       setActiveTicket(undefined);
       clearVerification();

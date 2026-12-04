@@ -20,6 +20,7 @@ import TurnoSedePickerModal, {
 import TurnoModulosSection from "../Components/TurnoModulosSection";
 import TurnoSedeServiciosSection from "../Components/TurnoSedeServiciosSection";
 import TurnoFloorsSection from "../Components/TurnoFloorsSection";
+import TurnoAtrilSection from "../Components/TurnoAtrilSection";
 
 interface ISelectedSede {
   headquarterId: number;
@@ -145,7 +146,7 @@ const TurnoAdminPage = () => {
         </h2>
         <p className="text-sm text-slate-500 dark:text-gray-400">
           {canEdit
-            ? "Configura pisos, servicios, módulos y enlaces públicos por sede."
+            ? "Configura pisos, servicios, módulos, atriles y enlaces públicos por sede."
             : "Consulta la configuración de turnos por sede · Solo lectura"}
         </p>
       </div>
@@ -239,6 +240,13 @@ const TurnoAdminPage = () => {
               slug={selectedConfig.slug}
               headquarterId={selected.headquarterId}
               isFloorRoutingEnabled={selectedConfig.isFloorRoutingEnabled}
+            />
+          ) : null}
+          {selectedConfig && canEdit ? (
+            <TurnoAtrilSection
+              key={`atril-${selected.headquarterId}`}
+              headquarterId={selected.headquarterId}
+              headquarterName={selected.headquarterName}
             />
           ) : null}
           {selectedConfig ? (
