@@ -4,7 +4,6 @@ import clsx from "clsx";
 import {
   AlertTriangle,
   CheckCircle2,
-  LoaderCircle,
   Plus,
   RefreshCw,
   Star,
@@ -13,6 +12,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import Button from "@/components/common/Ui/Button";
+import LoadingState from "@/components/common/LoadingState";
 import TurnoPublicLayout from "../Components/TurnoPublicLayout";
 import TurnoNotice from "../Components/TurnoNotice";
 import { useStoreTurnoTicket } from "../store/useStoreTurnoTicket";
@@ -275,16 +275,7 @@ const TurnoTicketPage = () => {
 
             </>
           ) : !error ? (
-            <p
-              role="status"
-              className="flex items-center gap-3 text-sm text-slate-500"
-            >
-              <LoaderCircle
-                className="h-5 w-5 animate-spin motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-              Consultando tu turno…
-            </p>
+            <LoadingState variant="section" label="Consultando tu turno…" />
           ) : null}
 
           <div className="grid grid-cols-2 gap-2">

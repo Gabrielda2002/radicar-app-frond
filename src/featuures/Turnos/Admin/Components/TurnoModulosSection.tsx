@@ -15,7 +15,7 @@ import Select from "@/components/common/Ui/Select";
 import Modal from "@/components/common/Ui/Modal";
 import ModalBody from "@/components/common/Ui/ModalBody";
 import ModalHeader from "@/components/common/Ui/ModalHeader";
-import LoadingSpinner from "@/components/common/LoadingSpinner/LoadingSpinner";
+import LoadingState from "@/components/common/LoadingState";
 import type { ITurnoModuloAdmin } from "@/models/ITurnoAdmin";
 import { useStoreTurnoAdmin } from "../store/useStoreTurnoAdmin";
 import { useStoreTurnoFloors } from "../store/useStoreTurnoFloors";
@@ -285,7 +285,7 @@ const TurnoModulosSection = ({
       ) : null}
 
       {isLoading && modulos.length === 0 ? (
-        <LoadingSpinner duration={100000} />
+        <LoadingState variant="section" label="Cargando módulos de atención…" />
       ) : (
         <DataTableContainer
           searchValue={tableState.searchQuery}

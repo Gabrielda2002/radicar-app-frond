@@ -7,13 +7,15 @@ import TurnoKeyboardField from "./TurnoKeyboardField";
 interface TurnoIdentityFieldsProps {
   formik: FormikProps<ITurnoRequestForm>;
   onIdentityChange: () => void;
+  defaultKeyboardOpen?: boolean;
 }
 
 const TurnoIdentityFields = ({
   formik,
   onIdentityChange,
+  defaultKeyboardOpen = false,
 }: TurnoIdentityFieldsProps) => {
-  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(defaultKeyboardOpen);
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {

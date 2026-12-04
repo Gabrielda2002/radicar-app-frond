@@ -1,5 +1,5 @@
 import React, { ReactNode, useMemo } from "react";
-import LoadingSpinner from "@/components/common/LoadingSpinner/LoadingSpinner";
+import LoadingState from "@/components/common/LoadingState";
 import { ColumnSize, COLUMN_WEIGHTS } from "@/components/common/ReusableTable/utils/tableLayouts";
 
 export interface ColumnConfig<T> {
@@ -94,7 +94,7 @@ export function DataTable<T>({
 
   // Loading state
   if (loading) {
-    return <LoadingSpinner duration={100000} />;
+    return <LoadingState variant="section" label="Cargando datos…" />;
   }
 
   if (error) {

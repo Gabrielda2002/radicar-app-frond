@@ -1,5 +1,6 @@
 import { MapPin } from "lucide-react";
 import type { ITurnoSedeConfig, ITurnoRequestForm } from "@/models/ITurnos";
+import { getTurnoPriorityLabel } from "../utils/turnoPriority";
 
 interface TurnoRequestSummaryProps {
   values: ITurnoRequestForm;
@@ -7,6 +8,7 @@ interface TurnoRequestSummaryProps {
   onEditClassification: () => void;
   onEditService: () => void;
   onEditPriority: () => void;
+  showGeolocationNotice?: boolean;
 }
 
 const TurnoRequestSummary = ({
@@ -15,6 +17,7 @@ const TurnoRequestSummary = ({
   onEditClassification,
   onEditService,
   onEditPriority,
+  showGeolocationNotice = true,
 }: TurnoRequestSummaryProps) => {
   const documentType = config.documentTypes.find(
     (type) => String(type.id) === values.documentTypeId,
@@ -54,10 +57,10 @@ const TurnoRequestSummary = ({
         ) : null}
         <div className="flex items-center justify-between gap-5 py-3 text-sm">
           <dt className="shrink-0 text-slate-500 dark:text-gray-400">
-            Atención
+            Condición
           </dt>
           <dd className="text-right font-medium">
-            {values.priority === "PRIORITARIO" ? "Prioritaria" : "General"}
+            {getTurnoPriorityLabel(values.priorityCondition) || "General"}
           </dd>
         </div>
       </dl>
@@ -90,13 +93,15 @@ const TurnoRequestSummary = ({
           Cambiar prioridad
         </button>
       </div>
-      <div className="flex items-start gap-3 p-4 text-sm leading-relaxed text-teal-900 bg-teal-50 border border-teal-100 rounded-xl dark:text-teal-200 dark:bg-teal-950/40 dark:border-teal-900">
-        <MapPin className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-        <p>
-          Al solicitar el turno, tu navegador pedirá acceso a tu ubicación para
-          confirmar que estás en la sede.
-        </p>
-      </div>
+      {showGeolocationNotice ? (
+        <div className="flex items-start gap-3 p-4 text-sm leading-relaxed text-teal-900 bg-teal-50 border border-teal-100 rounded-xl dark:text-teal-200 dark:bg-teal-950/40 dark:border-teal-900">
+          <MapPin className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <p>
+            Al solicitar el turno, tu navegador pedirá acceso a tu ubicación
+            para confirmar que estás en la sede.
+          </p>
+        </div>
+      ) : null}
     </div>
   );
 };

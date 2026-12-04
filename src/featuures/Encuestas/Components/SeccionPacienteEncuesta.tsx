@@ -94,7 +94,6 @@ const SeccionPacienteEncuesta: React.FC<SeccionPacienteEncuestaProps> = ({
             }
           >
             <ModalPatient
-              id={patient.id}
               paciente={patient}
               buttonText="Editar"
               onSuccess={selectPatient}
@@ -111,10 +110,10 @@ const SeccionPacienteEncuesta: React.FC<SeccionPacienteEncuestaProps> = ({
             }
           >
             <ModalPatient
-              id={null}
-              paciente={null}
-              initialDocumentNumber={query.documentNumber}
-              initialDocumentType={query.documentType}
+              initialValues={{
+                documentNumber: query.documentNumber,
+                documentType: query.documentType,
+              }}
               buttonText="Registrar Paciente"
               onSuccess={selectPatient}
             />

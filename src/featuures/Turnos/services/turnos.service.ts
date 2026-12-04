@@ -219,6 +219,9 @@ export const fetchTurnoTvState = async (
   return data;
 };
 
+export const getTurnoErrorStatus = (error: unknown): number | null =>
+  axios.isAxiosError(error) ? error.response?.status ?? null : null;
+
 export const getTurnoError = (error: unknown): string => {
   if (axios.isAxiosError<{ message?: string }>(error)) {
     if (!error.response)

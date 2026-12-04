@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ClipboardCheck, Clock3 } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import Button from "@/components/common/Ui/Button";
 import Input from "@/components/common/Ui/Input";
 import Select from "@/components/common/Ui/Select";
@@ -56,7 +56,7 @@ const TurnoAtencionSessionSetup = () => {
   };
 
   return (
-    <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.7fr)]">
+    <section className="flex items-center justify-center">
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7 dark:border-gray-700 dark:bg-gray-800">
         <div className="mb-6 flex items-center gap-3">
           <span className="rounded-xl bg-teal-50 p-3 text-teal-700 dark:bg-teal-950 dark:text-teal-300">
@@ -144,22 +144,6 @@ const TurnoAtencionSessionSetup = () => {
           {isMutating ? "Iniciando sesión…" : "Iniciar atención"}
         </Button>
       </div>
-      <aside className="flex flex-col justify-between rounded-2xl bg-slate-900 p-6 text-white shadow-sm dark:bg-gray-950">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">
-            Antes de comenzar
-          </p>
-          <h2 className="mt-3 text-2xl font-bold">Una cola, un orden claro.</h2>
-          <p className="mt-3 leading-7 text-slate-300">
-            El sistema llamará automáticamente el siguiente turno. No se puede
-            elegir una persona desde la lista.
-          </p>
-        </div>
-        <div className="mt-8 flex items-center gap-3 border-t border-white/15 pt-5 text-sm text-slate-300">
-          <Clock3 className="h-5 w-5 text-teal-300" />
-          Prioritarios primero y orden de llegada dentro de cada prioridad.
-        </div>
-      </aside>
     </section>
   );
 };

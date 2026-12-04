@@ -48,18 +48,20 @@ fáciles de accionar.
 ### Selección de prioridad
 
 - **RF-10:** CUANDO el paciente seleccione un servicio, EL SISTEMA preguntará:
-  “¿Requieres atención prioritaria por ser persona adulta mayor, estar en
-  embarazo, tener un niño en brazos o tener discapacidad?”.
+  “¿Cuál de estas condiciones aplica para usted?” e informará que solo las
+  personas adultas mayores, gestantes, con un niño en brazos o con discapacidad
+  pueden acceder a la atención prioritaria.
 - **RF-11:** CUANDO se muestre la pregunta de prioridad, EL SISTEMA ofrecerá las
-  opciones “Sí” y “No” sin preseleccionar ninguna.
+  condiciones “Adulto mayor”, “Gestante”, “Discapacidad”, “Niño en brazos” y
+  “Ninguna” sin preseleccionar ninguna.
 - **RF-12:** EL SISTEMA mostrará cada opción de prioridad en un control con un
   área interactiva mínima de 48 × 48 píxeles CSS.
 - **RF-13:** MIENTRAS no se haya respondido la pregunta de prioridad, EL SISTEMA
   impedirá continuar al paso de revisión.
-- **RF-14:** CUANDO el paciente responda “Sí”, EL SISTEMA registrará la prioridad
-  como `PRIORITARIO`.
-- **RF-15:** CUANDO el paciente responda “No”, EL SISTEMA registrará la prioridad
-  como `GENERAL`.
+- **RF-14:** CUANDO el paciente seleccione una condición de prioridad, EL SISTEMA
+  registrará la prioridad como `PRIORITARIO`.
+- **RF-15:** CUANDO el paciente seleccione la condición “Ninguna”, EL SISTEMA
+  registrará la prioridad como `GENERAL`.
 
 ### Revisión y emisión
 
@@ -68,7 +70,7 @@ fáciles de accionar.
 - **RF-17:** CUANDO el paciente elija cambiar el servicio desde la revisión, EL
   SISTEMA permitirá seleccionar otro servicio antes de solicitar el turno.
 - **RF-18:** CUANDO el paciente elija cambiar la prioridad desde la revisión, EL
-  SISTEMA permitirá responder nuevamente “Sí” o “No” antes de solicitar el
+  SISTEMA permitirá seleccionar nuevamente una condición antes de solicitar el
   turno.
 - **RF-19:** MIENTRAS el paciente esté en la revisión, EL SISTEMA mantendrá los
   datos personales sin edición y permitirá modificar únicamente servicio y

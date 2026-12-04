@@ -1,4 +1,10 @@
 export type TurnoPriorityType = "GENERAL" | "PRIORITARIO";
+export type TurnoPriorityConditionType =
+  | "ADULTO_MAYOR"
+  | "GESTANTE"
+  | "DISCAPACIDAD"
+  | "NINO_EN_BRAZOS"
+  | "NINGUNA";
 export type TurnoStatusType =
   | "PENDIENTE"
   | "LLAMADO"
@@ -83,7 +89,7 @@ export interface ITurnoRequestForm {
   phoneNumber: string;
   classification: string;
   serviceId: string;
-  priority: TurnoPriorityType | "";
+  priorityCondition: TurnoPriorityConditionType | "";
 }
 
 export interface ITurnoCreatedTicket {

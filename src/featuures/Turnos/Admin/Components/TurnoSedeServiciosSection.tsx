@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import Button from "@/components/common/Ui/Button";
 import Input from "@/components/common/Ui/Input";
 import ModalDefault from "@/components/common/Ui/ModalDefault";
+import LoadingState from "@/components/common/LoadingState";
 import { useStoreTurnoAdmin } from "../store/useStoreTurnoAdmin";
 
 interface TurnoSedeServiciosSectionProps {
@@ -91,7 +92,7 @@ const TurnoSedeServiciosSection = ({
         </div>
       ) : null}
       {isLoading || (!data && !error) ? (
-        <p role="status">Cargando servicios de la sede…</p>
+        <LoadingState variant="section" label="Cargando servicios de la sede…" />
       ) : null}
       {data ? (
         <form

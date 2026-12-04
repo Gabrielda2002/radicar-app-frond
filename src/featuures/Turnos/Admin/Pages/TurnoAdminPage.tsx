@@ -7,7 +7,7 @@ import {
   type ColumnConfig,
 } from "@/components/common/ReusableTable";
 import Button from "@/components/common/Ui/Button";
-import LoadingSpinner from "@/components/common/LoadingSpinner/LoadingSpinner";
+import LoadingState from "@/components/common/LoadingState";
 import { useAuth } from "@/context/authContext";
 import { useStoreHeadquarters } from "@/store/useStoreHeadquarters";
 import type { ITurnoSedeConfigAdmin } from "@/models/ITurnoAdmin";
@@ -20,6 +20,7 @@ import TurnoSedePickerModal, {
 import TurnoModulosSection from "../Components/TurnoModulosSection";
 import TurnoSedeServiciosSection from "../Components/TurnoSedeServiciosSection";
 import TurnoFloorsSection from "../Components/TurnoFloorsSection";
+import TurnoAtrilSection from "../Components/TurnoAtrilSection";
 
 interface ISelectedSede {
   headquarterId: number;
@@ -145,7 +146,7 @@ const TurnoAdminPage = () => {
         </h2>
         <p className="text-sm text-slate-500 dark:text-gray-400">
           {canEdit
-            ? "Configura pisos, servicios, módulos y enlaces públicos por sede."
+            ? "Configura pisos, servicios, módulos, atriles y enlaces públicos por sede."
             : "Consulta la configuración de turnos por sede · Solo lectura"}
         </p>
       </div>
@@ -157,7 +158,7 @@ const TurnoAdminPage = () => {
       ) : null}
 
       {isLoading && sedes.length === 0 ? (
-        <LoadingSpinner duration={100000} />
+        <LoadingState variant="page" label="Cargando sedes configuradas…" />
       ) : (
         <DataTableContainer
           searchValue={tableState.searchQuery}
@@ -209,7 +210,7 @@ const TurnoAdminPage = () => {
         <div className="space-y-6">
           {canEdit ? (
             <TurnoSedeForm
-              key={selected.headquarterId}
+              key={`form-${selected.headquarterId}`}
               headquarterId={selected.headquarterId}
               headquarterName={selected.headquarterName}
               initial={selectedConfig}
@@ -235,10 +236,17 @@ const TurnoAdminPage = () => {
           )}
           {selectedConfig ? (
             <TurnoPublicLinks
-              key={selected.headquarterId}
+              key={`links-${selected.headquarterId}`}
               slug={selectedConfig.slug}
               headquarterId={selected.headquarterId}
               isFloorRoutingEnabled={selectedConfig.isFloorRoutingEnabled}
+            />
+          ) : null}
+          {selectedConfig && canEdit ? (
+            <TurnoAtrilSection
+              key={`atril-${selected.headquarterId}`}
+              headquarterId={selected.headquarterId}
+              headquarterName={selected.headquarterName}
             />
           ) : null}
           {selectedConfig ? (
@@ -265,7 +273,7 @@ const TurnoAdminPage = () => {
           ) : null}
           {selectedConfig ? (
             <TurnoModulosSection
-              key={selected.headquarterId}
+              key={`modules-${selected.headquarterId}`}
               headquarterId={selected.headquarterId}
               headquarterName={selected.headquarterName}
               canEdit={canEdit}

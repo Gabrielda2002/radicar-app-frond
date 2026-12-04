@@ -28,11 +28,14 @@ import type { IConvenios } from "@/models/IConvenios";
 import type { IIPSPrimaria } from "@/models/IIpsPrimaria";
 
 interface ModalPatientProps {
-  id: number | null;
-  paciente: IPacientes | null;
+  /** Paciente existente: el modal edita sus datos. Si se omite, se crea uno nuevo. */
+  paciente?: IPacientes | null;
+  /** Datos a prellenar al crear un paciente nuevo (documento y tipo de documento). */
+  initialValues?: {
+    documentNumber?: string;
+    documentType?: string;
+  };
   onSuccess?: (patient: IPacientes) => void;
-  initialDocumentNumber?: string;
-  initialDocumentType?: string;
   buttonText?: string;
 }
 
@@ -95,14 +98,15 @@ const mapSavedPatient = (
 };
 
 const ModalPatient: React.FC<ModalPatientProps> = ({
-  id,
   paciente,
+  initialValues,
   onSuccess,
-  initialDocumentNumber,
-  initialDocumentType,
   buttonText,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+
+  const isEditing = paciente !== null && paciente !== undefined;
+  const patientId = paciente?.id ?? null;
 
   const { createPatient, updatePatient, error, loading } = usePatientMutations();
 
@@ -117,12 +121,12 @@ const ModalPatient: React.FC<ModalPatientProps> = ({
 
   const handleModalOpen = async () => {
     formik.resetForm({
-      values: id !== null && paciente
+      values: paciente
         ? mapPacienteToFormValues(paciente)
         : {
             ...emptyInitialValues,
-            documentNumber: initialDocumentNumber ?? "",
-            documentType: initialDocumentType ?? "",
+            documentNumber: initialValues?.documentNumber ?? "",
+            documentType: initialValues?.documentType ?? "",
           },
     });
     setIsOpen(true);
@@ -168,8 +172,8 @@ const ModalPatient: React.FC<ModalPatientProps> = ({
     validationSchema: validationSchema,
     onSubmit: async (values) => {
 
-      if (id !== null) {
-        await updatePatient(values, id, (updatedPatient) => {
+      if (patientId !== null) {
+        await updatePatient(values, patientId, (updatedPatient) => {
           setIsOpen(false);
           onSuccess?.(
             mapSavedPatient(
@@ -210,20 +214,20 @@ const ModalPatient: React.FC<ModalPatientProps> = ({
         variant="primary"
         type="button"
         onClick={handleModalOpen}
-        icon={id !== null ? <Pencil className="w-5 h-5" /> : <PlusCircleIcon className="w-5 h-5" />}
+        icon={isEditing ? <Pencil className="w-5 h-5" /> : <PlusCircleIcon className="w-5 h-5" />}
       >
-        {buttonText ?? (id !== null ? "Editar" : "Crear Paciente")}
+        {buttonText ?? (isEditing ? "Editar" : "Crear Paciente")}
       </Button>
 
       <FormModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        title={`Modal ${id !== null ? "Editar" : "Crear"} Paciente`}
+        title={`Modal ${isEditing ? "Editar" : "Crear"} Paciente`}
         onSubmit={formik.handleSubmit}
         isSubmitting={loading}
         size="lg"
         isValid={formik.isValid}
-        submitText={id !== null ? "Actualizar" : "Crear"}
+        submitText={isEditing ? "Actualizar" : "Crear"}
       >
         <div className="px-5 overflow-y-auto max-h-[70vh]">
           <div className="grid grid-cols-1 gap-6 p-2 mt-2 mb-2 md:grid-cols-2">

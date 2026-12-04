@@ -1,10 +1,18 @@
 import React, { useEffect, useState } from "react";
+import LoadingState from "../LoadingState";
 
 interface LoadingSpinnerProps {
   duration?: number;
-  onFinish?: () => void; // Añadimos el callback onFinish
+  onFinish?: () => void;
 }
 
+/**
+ * Overlay de carga con tiempo mínimo de visualización.
+ *
+ * Envuelve `LoadingState` en modo `overlay` para conservar el comportamiento
+ * heredado (duración mínima y callback `onFinish`) con el indicador unificado
+ * de la aplicación. Preferí `LoadingState` directamente en código nuevo.
+ */
 const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   duration = 5000,
   onFinish,
@@ -17,8 +25,8 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
       setFadeOut(true);
       setTimeout(() => {
         setIsVisible(false);
-        if (onFinish) onFinish(); // Llamamos a onFinish después de la animación
-      }, 500); // Tiempo para que termine el fade-out
+        if (onFinish) onFinish();
+      }, 500);
     }, duration);
 
     return () => clearTimeout(timer);
@@ -28,11 +36,11 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
 
   return (
     <div
-      className={`absolute inset-0 flex items-center justify-center bg-opacity-50 z-50 transition-opacity duration-700 ease-in-out ${
+      className={`transition-opacity duration-700 ease-in-out ${
         fadeOut ? "opacity-0" : "opacity-100"
       }`}
     >
-      <div className="w-16 h-16 border-4 border-dashed rounded-full animate-spin dark:border-indigo-600 border-color"></div>
+      <LoadingState variant="overlay" label={null} />
     </div>
   );
 };
