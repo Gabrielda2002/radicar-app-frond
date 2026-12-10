@@ -66,8 +66,14 @@ const GlobalSearch: React.FC<GlobalSearchProps> = ({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black bg-opacity-50 backdrop-blur-sm">
-        <div className="w-full max-w-2xl mx-4 bg-white rounded-lg shadow-xl dark:bg-gray-800">
+      <div
+        onClick={onClose}
+        className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/40 backdrop-blur-sm"
+      >
+        <div
+          onClick={(event) => event.stopPropagation()}
+          className="w-full max-w-2xl mx-4 bg-white rounded-lg shadow-xl dark:bg-gray-800"
+        >
           {/* Header */}
           <div className="flex items-center p-4 border-b border-gray-200 dark:border-gray-700">
             <MagnifyingGlassIcon className="w-6 h-6 text-gray-400" />
