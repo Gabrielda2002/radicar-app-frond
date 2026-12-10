@@ -4,13 +4,15 @@ import { AlertCircle, RefreshCw } from "lucide-react";
 import LoadingState from "@/components/common/LoadingState";
 import { useStoreTurnoTv } from "../store/useStoreTurnoTv";
 import { useTurnoTvLive } from "../hooks/useTurnoTvLive";
+import { useTvCallOverlay } from "../hooks/useTvCallOverlay";
 import { TvHeader } from "../Components/Tv/TvHeader";
 import { TvAudioDiagnostics } from "../Components/Tv/TvAudioDiagnostics";
 import { TvOfflineBanner } from "../Components/Tv/TvOfflineBanner";
-import { TvHighlightedTurn } from "../Components/Tv/TvHighlightedTurn";
+import { TvCallOverlay } from "../Components/Tv/TvCallOverlay";
+import { TvCurrentCall } from "../Components/Tv/TvCurrentCall";
+import { TvMediaPlayer } from "../Components/Tv/TvMediaPlayer";
 import { TvRecentCalls } from "../Components/Tv/TvRecentCalls";
 import { TvTurnList } from "../Components/Tv/TvTurnList";
-import { TvWaitingState } from "../Components/Tv/TvWaitingState";
 
 const TurnoTvPage = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -51,6 +53,11 @@ const TurnoTvScreen = ({ slug, floorId, invalidFloor }: {
 
   const audio = useTurnoTvLive(slug, floorId, data?.tvRoom);
   const { soundEnabled, toggleSound } = audio;
+
+  const activeTurns = data?.activeTurns || [];
+  const highlightedTurn =
+    activeTurns.find((turn) => turn.status === "LLAMADO") ?? null;
+  const overlayVisible = useTvCallOverlay(highlightedTurn);
 
   useEffect(() => {
     if (slug && !invalidFloor) {
@@ -99,10 +106,18 @@ const TurnoTvScreen = ({ slug, floorId, invalidFloor }: {
     );
   }
 
-  const activeTurns = data?.activeTurns || [];
   const upcomingTurns = data?.upcomingTurns || [];
   const recentCalls = data?.recentCalls ?? [];
-  const highlightedTurn = activeTurns.find((turn) => turn.status === "LLAMADO");
+  const recentCallsWithoutActive = highlightedTurn
+    ? recentCalls.filter(
+        (call) =>
+          !(
+            call.ticketCode === highlightedTurn.ticketCode &&
+            (!highlightedTurn.calledAt ||
+              call.calledAt === highlightedTurn.calledAt)
+          ),
+      )
+    : recentCalls;
   const locationName = data?.floor
     ? `${data.headquarter.name} · ${data.floor.name}`
     : data?.headquarter.name;
@@ -130,15 +145,12 @@ const TurnoTvScreen = ({ slug, floorId, invalidFloor }: {
 
       <main className="grid flex-1 grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-5 lg:grid-rows-[minmax(min-content,1fr)_auto]">
         <div className="flex min-w-0 flex-col lg:col-span-3">
-          {highlightedTurn ? (
-            <TvHighlightedTurn turn={highlightedTurn} />
-          ) : (
-            <TvWaitingState />
-          )}
+          <TvMediaPlayer paused={overlayVisible} />
         </div>
 
-        <div className="flex min-w-0 flex-col lg:col-span-2">
-          <TvRecentCalls calls={recentCalls} />
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
+          {highlightedTurn ? <TvCurrentCall turn={highlightedTurn} /> : null}
+          <TvRecentCalls calls={recentCallsWithoutActive} />
         </div>
 
         <div className="min-w-0 lg:col-span-full">
@@ -156,6 +168,10 @@ const TurnoTvScreen = ({ slug, floorId, invalidFloor }: {
           en la barra superior.
         </aside>
       )}
+
+      {overlayVisible && highlightedTurn ? (
+        <TvCallOverlay turn={highlightedTurn} />
+      ) : null}
     </div>
   );
 };

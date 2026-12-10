@@ -1,11 +1,13 @@
+import clsx from "clsx";
 import { BellRing } from "lucide-react";
 import type { ITurnoTvItem } from "@/models/ITurnos";
 
 interface TvHighlightedTurnProps {
   turn: ITurnoTvItem;
+  className?: string;
 }
 
-export const TvHighlightedTurn = ({ turn }: TvHighlightedTurnProps) => {
+export const TvHighlightedTurn = ({ turn, className }: TvHighlightedTurnProps) => {
   const patientDisplayName = turn.patientDisplayName?.trim();
   const destination =
     turn.moduloName?.trim() ||
@@ -14,7 +16,10 @@ export const TvHighlightedTurn = ({ turn }: TvHighlightedTurnProps) => {
   return (
     <section
       aria-label="Último turno llamado"
-      className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-3xl border-2 border-emerald-500/80 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-6 shadow-2xl shadow-emerald-950/40 sm:p-8"
+      className={clsx(
+        "relative flex flex-1 flex-col justify-between overflow-hidden rounded-3xl border-2 border-emerald-500/80 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-6 shadow-2xl shadow-emerald-950/40 sm:p-8",
+        className,
+      )}
     >
       {/* Glow pulsante de fondo */}
       <div
