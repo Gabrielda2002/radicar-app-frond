@@ -167,7 +167,7 @@ const ModalFormGeneralItems: React.FC<IModalFormGeneralItemsProps> = ({
   return (
     <>
       <div className="relative group">
-        <Button variant="secondary" onClick={() => setIsOpen(true)}>
+        <Button variant={isUpdate ? "secondary" : "primary"} data-label={isUpdate ? "Actualizar Item" : undefined} onClick={() => setIsOpen(true)}>
           {isUpdate ? (
             <PencilSquareIcon
               className="w-7 h-7"

@@ -189,7 +189,7 @@ const ModalFormTv: React.FC<ModalFormTvProps> = ({
   return (
     <>
       <div>
-        <Button variant="secondary" onClick={() => setIsOpen(true)}>
+        <Button variant={items ? "secondary" : "primary"} data-label={items ? "Actualizar TV" : undefined} onClick={() => setIsOpen(true)}>
           {items ? (
             <PencilSquareIcon
               className="w-7 h-7"

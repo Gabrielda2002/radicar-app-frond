@@ -33,8 +33,8 @@ export class EquiposStrategy implements ItemStrategy<IItems> {
     ];
   }
 
-  getIcon() {
-    return <ComputerDesktopIcon className="w-8 h-8 mr-2 dark:text-white" />;
+  getIcon(className = "w-8 h-8 mr-2 dark:text-white") {
+    return <ComputerDesktopIcon className={className} />;
   }
 
   renderDetailsButton(item: IItems, tipoItem: IItemType, refreshItems?: () => void) {
@@ -71,6 +71,7 @@ export class EquiposStrategy implements ItemStrategy<IItems> {
         <div className="relative group">
           <button
             type="button"
+            data-label="Acta de entrega"
             className="p-2 duration-200 border-2 rounded-md hover:bg-gray-200 focus:outline-none dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:border-gray-700"
             onClick={() => handleOpen?.(item.documentId.toString(), "VIEW", "soporte")}
             aria-label="Acta de entrega"

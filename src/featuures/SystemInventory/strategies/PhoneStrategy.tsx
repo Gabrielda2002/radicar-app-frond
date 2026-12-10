@@ -31,8 +31,8 @@ export class PhoneStrategy implements ItemStrategy<IItemsPhone> {
     ];
   }
 
-  getIcon(): ReactNode {
-    return <Smartphone className="w-8 h-8 mr-2 dark:text-white" />;
+  getIcon(className = "w-8 h-8 mr-2 dark:text-white"): ReactNode {
+    return <Smartphone className={className} />;
   }
 
   renderDetailsButton(
@@ -68,6 +68,7 @@ export class PhoneStrategy implements ItemStrategy<IItemsPhone> {
         <div className="relative group">
           <button
             type="button"
+            data-label="Acta de entrega"
             className="p-2 duration-200 border-2 rounded-md hover:bg-gray-200 focus:outline-none dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:border-gray-700"
             onClick={() => handleOpen && handleOpen(item.documentId.toString(), "VIEW", "soporte")}
             aria-label="Acta de entrega"
