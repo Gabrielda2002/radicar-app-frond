@@ -34,7 +34,7 @@ const DepartamentosList: React.FC<DepartamentosListProps> = ({
       {departamentos?.map((d) => (
         <div
           key={d.id}
-          className="relative w-full h-auto p-10 mx-auto overflow-hidden text-gray-900 duration-300 ease-in-out bg-gray-200 rounded-lg shadow-sm cursor-pointer hover:shadow-lg dark:hover:shadow-indigo-600 dark:bg-gray-900 dark:text-gray-100 hover:-translate-y-1"
+          className="relative w-full h-auto p-10 mx-auto overflow-hidden text-gray-900 duration-300 ease-in-out bg-gray-200 rounded-lg shadow-sm cursor-pointer hover:shadow-lg dark:bg-gray-900 dark:text-gray-100 hover:-translate-y-1"
         >
           <button key={d.id} onClick={() => onSelected(d)}>
             {/* Imagen de fondo */}
@@ -43,7 +43,7 @@ const DepartamentosList: React.FC<DepartamentosListProps> = ({
               alt=""
               className="absolute top-0 left-0 object-cover w-full h-full opacity-25 dark:opacity-30"
             />
-            <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-r from-transparent to-gray-200 dark:to-gray-900"></div>
+            <div className="absolute top-0 right-0 w-1/2 h-full bg-linear-to-r from-transparent to-gray-200 dark:to-gray-900"></div>
 
             {/* Contenido principal */}
             <div className="relative">

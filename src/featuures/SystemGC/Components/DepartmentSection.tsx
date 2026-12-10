@@ -67,7 +67,7 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
 
       <div
         className={`transition-all duration-300 ease-in-out ${
-          isExpanded ? "max-h-[5000px] opacity-100" : "max-h-0 overflow-hidden opacity-0"
+          isExpanded ? "max-h-1250 opacity-100" : "max-h-0 overflow-hidden opacity-0"
         }`}
       >
         <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
@@ -103,8 +103,8 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
                     </div>
                   )}
 
-                <p className="relative z-10 max-w-[calc(100%-3.5rem)] break-words text-sm font-medium leading-snug text-gray-900 dark:text-gray-300">{folder.name}</p>
-                <p className={`relative z-10 mt-1 max-w-[calc(100%-3.5rem)] break-words text-xs font-normal ${fileCounts[folder.id.toString()] ? "text-color dark:text-color" : "text-gray-500 dark:text-gray-200"}`}>
+                <p className="relative z-10 max-w-[calc(100%-3.5rem)] wrap-break-word text-sm font-medium leading-snug text-gray-900 dark:text-gray-300">{folder.name}</p>
+                <p className={`relative z-10 mt-1 max-w-[calc(100%-3.5rem)] wrap-break-word text-xs font-normal ${fileCounts[folder.id.toString()] ? "text-color dark:text-color" : "text-gray-500 dark:text-gray-200"}`}>
                   {fileCounts[folder.id.toString()] ?? 0} {fileCounts[folder.id.toString()] === 1 ? "archivo" : "archivos"}
                 </p>
               </div>

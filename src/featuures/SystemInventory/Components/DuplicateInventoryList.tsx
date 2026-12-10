@@ -2,6 +2,10 @@ import React, { useState } from "react";
 import { toast } from "react-toastify";
 import { api } from "@/utils/api-config";
 import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+} from "@heroicons/react/24/outline";
+import {
   AlertTriangle,
   Tag,
   ChevronRight,
@@ -41,6 +45,7 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
 }) => {
   const [resolvingItemId, setResolvingItemId] = useState<number | null>(null);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
+  const [isSectionExpanded, setIsSectionExpanded] = useState(false);
 
   const toggleGroup = (key: string) => {
     setExpandedGroups((previous) => ({ ...previous, [key]: !previous[key] }));
@@ -168,30 +173,43 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
 
   return (
     <section className="mt-10 mb-6">
-      {/* Header Informativo */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-gray-200 dark:bg-gray-700 border border-gray-200 dark:border-gray-700 rounded-xl">
-        <div className="flex items-start gap-3">
-          <div className="p-2 bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300 rounded-lg shrink-0 mt-0.5">
-            <AlertTriangle className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                Números de Inventario Duplicados
-              </h3>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white text-gray-800 dark:bg-gray-500 dark:text-gray-100 border border-white dark:border-gray-500">
-                {groups.length} {groups.length === 1 ? "número repetido" : "números repetidos"} ({totalConflicts} items)
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
-              Haz clic en cualquier item para ir directamente a su ubicación y modificar su número de inventario.
-            </p>
-          </div>
-        </div>
-      </div>
+      <div className="mb-4 overflow-visible rounded-xl border border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-900">
+        <button
+          type="button"
+          onClick={() => setIsSectionExpanded((prev) => !prev)}
+          aria-expanded={isSectionExpanded}
+          className={`flex w-full cursor-pointer items-center justify-between border-gray-200 px-5 py-3 text-left dark:border-gray-700 ${
+            isSectionExpanded
+              ? "rounded-t-xl border-b bg-gray-300 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-700"
+              : "rounded-xl bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 dark:hover:bg-gray-700"
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            {isSectionExpanded ? (
+              <ChevronDownIcon className="h-4 w-4 text-slate-500 transition-transform duration-300 dark:text-gray-300" />
+            ) : (
+              <ChevronRightIcon className="h-4 w-4 text-slate-500 transition-transform duration-300 dark:text-gray-300" />
+            )}
 
-      {/* Grid de Grupos Duplicados */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 items-start">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200">
+              <AlertTriangle className="h-4 w-4 text-red-500 dark:text-red-500" />
+              Números de Inventario Duplicados
+            </h3>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-gray-100 px-3 py-1.5 text-sm font-semibold text-color shadow-sm ring-1 ring-gray-100 dark:bg-gray-600 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-600 dark:ring-gray-700">
+              {groups.length} {groups.length === 1 ? "número repetido" : "números repetidos"} ({totalConflicts} items)
+            </span>
+          </div>
+        </button>
+
+        <div
+          className={`transition-all duration-300 ease-in-out ${
+            isSectionExpanded ? "max-[5000px] opacity-100" : "max-h-0 overflow-hidden opacity-0"
+          }`}
+        >
+          <div className="grid grid-cols-1 items-start gap-4 p-4 md:grid-cols-2">
         {groups.map((group) => {
           const groupKey = group.inventoryNumber;
           const isExpanded = Boolean(expandedGroups[groupKey]);
@@ -199,7 +217,7 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
           return (
             <div
             key={groupKey}
-            className="flex flex-col overflow-hidden bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm dark:shadow-gray-700 hover:shadow-lg dark:hover:shadow-gray-700 transition-all duration-300 ease-in-out hover:-translate-y-1"
+            className="flex flex-col overflow-hidden bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm hover:shadow-gray-300 dark:shadow-gray-900 hover:shadow-lg dark:hover:shadow-gray-800 transition-all duration-300 ease-in-out hover:-translate-y-1"
           >
             {/* Header del grupo */}
             <button
@@ -218,7 +236,7 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
                   {group.inventoryNumber}
                 </span>
               </span>
-              <span className="text-xs font-semibold text-gray-800 dark:text-gray-300 bg-orange-200/70 dark:bg-amber-900 px-2 py-0.5 rounded-full border border-amber-100/70 dark:border-amber-800/40">
+              <span className="text-xs font-semibold text-gray-800 dark:text-gray-300 bg-orange-200/70 dark:bg-red-900 px-2 py-0.5 rounded-full border border-amber-100/70 dark:border-amber-800/40">
                 {group.occurrences} en conflicto
               </span>
               <ChevronRight aria-hidden="true" className={`w-4 h-4 text-gray-400 dark:text-gray-500 shrink-0 transition-transform duration-200 ${isExpanded ? "rotate-90 text-indigo-500 dark:text-indigo-400" : ""}`} />
@@ -306,6 +324,8 @@ const DuplicateInventoryList: React.FC<DuplicateInventoryListProps> = ({
             </div>
           );
         })}
+          </div>
+        </div>
       </div>
     </section>
   );
