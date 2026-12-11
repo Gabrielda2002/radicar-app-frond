@@ -44,7 +44,7 @@ const SedesList: React.FC<sedesListProps> = ({ sedes, onSelect }) => {
         {sedes?.map((s) => (
           <div
             key={s.id}
-            className="relative w-full p-8 mx-auto overflow-hidden text-gray-900 duration-300 ease-in-out bg-gray-200 rounded-lg shadow-sm cursor-pointer hover:shadow-lg dark:shadow-indigo-500 dark:hover:shadow-indigo-600 dark:bg-gray-900 dark:text-gray-100 hover:-translate-y-1"
+            className="relative w-full p-8 mx-auto overflow-hidden text-gray-900 duration-300 ease-in-out bg-gray-200 rounded-lg shadow-sm cursor-pointer hover:shadow-lg dark:bg-gray-900 dark:text-gray-100 hover:-translate-y-1"
           >
             {/* Imagen de fondo */}
             <button key={s.id} onClick={() => onSelect(s)}>
@@ -52,9 +52,9 @@ const SedesList: React.FC<sedesListProps> = ({ sedes, onSelect }) => {
                 <img
                   src={getIcon(s.name)}
                   alt=""
-                  className="absolute top-0 left-0 w-72 -z-0 opacity-30 "
+                  className="absolute top-0 left-0 w-72 z-0 opacity-30 "
                 />
-                <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-r from-transparent to-gray-200 dark:to-gray-900"></div>
+                <div className="absolute top-0 right-0 w-1/2 h-full bg-linear-to-r from-transparent to-gray-200 dark:to-gray-900"></div>
               </div>
               {/* Contenido principal con z-index positivo */}
               <div className="relative">
