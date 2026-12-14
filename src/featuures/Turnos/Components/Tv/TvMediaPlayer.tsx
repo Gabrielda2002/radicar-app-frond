@@ -67,7 +67,7 @@ export const TvMediaPlayer = ({ paused = false }: TvMediaPlayerProps) => {
   return (
     <section
       aria-label="Contenido institucional"
-      className="relative flex min-h-0 flex-1 overflow-hidden rounded-3xl border border-slate-800 bg-slate-950"
+      className="relative flex min-h-0 flex-1 overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 xl:rounded-3xl"
     >
       <video
         key={current.id}

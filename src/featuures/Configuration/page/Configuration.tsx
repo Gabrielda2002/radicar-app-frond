@@ -56,7 +56,7 @@ const Configuration = () => {
   return (
     <>
       <HeaderPage
-        title="configuración"
+        title="Configuración"
         breadcrumb={[
           { label: "Inicio", path: "/home" },
           { label: "configuration", path: "" },

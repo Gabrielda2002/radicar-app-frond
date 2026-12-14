@@ -48,48 +48,48 @@ export const TvHeader = ({
   }, []);
 
   return (
-    <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 bg-slate-900/90 px-6 py-4 backdrop-blur-sm">
-      <div className="flex items-center gap-4">
+    <header className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-slate-800 bg-slate-900/90 px-3 py-2 backdrop-blur-sm md:flex-nowrap xl:gap-4 xl:px-5 xl:py-3 2xl:px-6 2xl:py-4">
+      <div className="flex min-w-0 items-center gap-2.5 xl:gap-4">
         <img
           src={logo}
           alt="NordVital IPS"
-          className="h-10 w-auto object-contain md:h-12"
+          className="h-8 w-auto shrink-0 object-contain xl:h-10 2xl:h-12"
         />
-        <div className="flex flex-col">
-          <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate text-[10px] font-semibold uppercase tracking-wider text-emerald-400 xl:text-xs">
             NordVital IPS · Sala de Espera
           </span>
-          <h1 className="text-xl font-extrabold text-white sm:text-2xl">
+          <h1 className="truncate text-base font-extrabold leading-tight text-white lg:text-xl xl:text-2xl">
             {headquarterName || "Sede de Atención"}
           </h1>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 sm:gap-6">
-        <div className="text-right hidden sm:block">
-          <p className="font-mono text-2xl font-black tracking-tight text-white md:text-3xl">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 md:flex-nowrap xl:gap-4 2xl:gap-6">
+        <div className="hidden text-right sm:block">
+          <p className="font-mono text-base font-black leading-tight tracking-tight text-white lg:text-xl xl:text-2xl 2xl:text-3xl">
             {timeString}
           </p>
-          <p className="text-xs font-medium capitalize text-slate-400">
+          <p className="text-[10px] font-medium capitalize leading-tight text-slate-400 xl:text-xs">
             {dateString}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 xl:gap-2">
           {isLiveConnected && !isOutdated ? (
             <span
               role="status"
-              className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-950/70 px-3.5 py-1.5 text-xs font-bold text-emerald-300 md:text-sm"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-500/40 bg-emerald-950/70 px-2.5 py-1 text-xs font-bold text-emerald-300 xl:gap-2 xl:px-3.5 xl:py-1.5 xl:text-sm"
             >
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse xl:h-2.5 xl:w-2.5" />
               En vivo
             </span>
           ) : (
             <span
               role="status"
-              className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-950/70 px-3.5 py-1.5 text-xs font-bold text-amber-300 md:text-sm"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-amber-500/40 bg-amber-950/70 px-2.5 py-1 text-xs font-bold text-amber-300 xl:gap-2 xl:px-3.5 xl:py-1.5 xl:text-sm"
             >
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-400 animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse xl:h-2.5 xl:w-2.5" />
               Reconectando
             </span>
           )}
@@ -102,7 +102,7 @@ export const TvHeader = ({
                 ? "Desactivar anuncios de voz"
                 : "Activar anuncios de voz"
             }
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition md:text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-950 ${
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-bold transition xl:gap-2 xl:px-3.5 xl:py-2 xl:text-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-950 ${
               soundEnabled
                 ? "border border-emerald-500/50 bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30 focus:ring-emerald-500"
                 : "bg-amber-400 text-slate-950 hover:bg-amber-300 focus:ring-amber-400 animate-bounce"
@@ -110,12 +110,18 @@ export const TvHeader = ({
           >
             {soundEnabled ? (
               <>
-                <Volume2 className="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
+                <Volume2
+                  className="h-3.5 w-3.5 xl:h-5 xl:w-5"
+                  aria-hidden="true"
+                />
                 <span>Audio habilitado</span>
               </>
             ) : (
               <>
-                <VolumeX className="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
+                <VolumeX
+                  className="h-3.5 w-3.5 xl:h-5 xl:w-5"
+                  aria-hidden="true"
+                />
                 <span>Activar audio</span>
               </>
             )}
