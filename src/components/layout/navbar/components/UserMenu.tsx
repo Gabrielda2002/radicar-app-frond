@@ -13,6 +13,7 @@ interface UserMenuProps {
   userIconUrl: string;
   buttonClassName?: string;
   itemsClassName?: string;
+  onOpen?: () => void;
 }
 
 const itemClasses = (theme: "light" | "dark", withPadding = "ps-2") =>
@@ -28,6 +29,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
   avatarUrl,
   buttonClassName,
   itemsClassName,
+  onOpen,
 }) => {
   const [openSubmenuIndex, setOpenSubmenuIndex] = useState<number | null>(null);
   const { user: userLocal } = useAuth();
@@ -136,6 +138,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
         variant="secondary"
         className={clsx("gap-2", buttonClassName)}
         aria-label="Menú de usuario"
+        onClick={onOpen}
       >
         <div className="text-right">
           <p className="text-sm font-medium leading-tight">{userName}</p>
@@ -145,8 +148,8 @@ export const UserMenu: React.FC<UserMenuProps> = ({
       </MenuButton>
 
       <Menu.Items
-        transition
-        className={`${theme === "dark" ? "bg-gray-800" : "bg-white"} rounded-md shadow-lg ring-1 ring-black ring-opacity-5 ${
+        modal={false}
+        className={`${theme === "dark" ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"} rounded-2xl border shadow-lg ${
           itemsClassName ?? ""
         }`}
       >

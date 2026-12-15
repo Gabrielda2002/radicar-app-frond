@@ -60,6 +60,13 @@ const Navbar: React.FC = React.memo(() => {
     useState<boolean>(false);
 
   const [isSupportMenuOpen, setIsSupportMenuOpen] = useState<boolean>(false);
+  const [panelKeys, setPanelKeys] = useState({ support: 0, notifications: 0, profile: 0 });
+  const closeOtherPanels = (active: "support" | "notifications" | "profile") =>
+    setPanelKeys((prev) => ({
+      support: active === "support" ? prev.support : prev.support + 1,
+      notifications: active === "notifications" ? prev.notifications : prev.notifications + 1,
+      profile: active === "profile" ? prev.profile : prev.profile + 1,
+    }));
 
   const isDark = theme === "dark";
 
@@ -388,6 +395,8 @@ const Navbar: React.FC = React.memo(() => {
 
             <div className="flex items-center">
               <SupportMenu
+                key={panelKeys.support}
+                onOpen={() => closeOtherPanels("support")}
                 links={SUPPORT_LINKS}
                 theme={theme as "light" | "dark"}
                 itemsClassName="
@@ -402,11 +411,16 @@ const Navbar: React.FC = React.memo(() => {
             </div>
 
             <div className="flex items-center">
-              <NotificacionBell />
+              <NotificacionBell
+                key={panelKeys.notifications}
+                onOpen={() => closeOtherPanels("notifications")}
+              />
             </div>
 
             <div className="relative ml-1">
               <UserMenu
+                key={panelKeys.profile}
+                onOpen={() => closeOtherPanels("profile")}
                 items={userNavigation}
                 theme={theme as "light" | "dark"}
                 avatarUrl={imageUrl || defaultUserPicture}

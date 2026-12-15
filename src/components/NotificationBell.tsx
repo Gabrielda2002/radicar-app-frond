@@ -2,12 +2,18 @@ import React, { useState, useEffect, useRef } from "react";
 import { BellIcon } from "@heroicons/react/24/outline";
 import { useNotification } from "@/context/notificationContext.tsx";
 import ModalServey from "@/featuures/HelpDesk/Components/ModalServey";
-import { Check } from "lucide-react";
+import { Bell, Check, ClipboardCheck, Clock, X } from "lucide-react";
+import { formatInTimeZone } from "date-fns-tz";
 import { useAuth } from "@/context/authContext";
-import { FormatDate } from "@/utils/FormatDate";
 import Button from "./common/Ui/Button";
 
-const NotificationBell: React.FC = () => {
+const TICKET_TYPES = ["update_ticket", "new_ticket", "ticket"];
+
+interface NotificationBellProps {
+  onOpen?: () => void;
+}
+
+const NotificationBell: React.FC<NotificationBellProps> = ({ onOpen }) => {
   const { notifications, unreadCount, markAsRead, subscribeToPushNotifications } =
     useNotification();
 
@@ -16,42 +22,36 @@ const NotificationBell: React.FC = () => {
   const notificationRef = useRef<HTMLDivElement>(null);
   const { rol } = useAuth();
 
+  const canMarkAsRead = [1, 17].includes(Number(rol));
+  const unread = notifications.filter((n) => !n.isRead);
+
+  const handleToggle = () => {
+    if (!isOpen) onOpen?.();
+    setIsOpen(!isOpen);
+  };
   // Verificar si ya está suscrito a notificaciones push
   useEffect(() => {
-    const checkPushSubscription = async () => {
-      if ("serviceWorker" in navigator && "PushManager" in window) {
-        try {
-          const registration = await navigator.serviceWorker.ready;
-          const subscription = await registration.pushManager.getSubscription();
-          setPushEnabled(!!subscription);
-        } catch (error) {
-          console.error("Error al verificar la suscripción push:", error);
-        }
-      }
-    };
-    checkPushSubscription();
+    if (!("serviceWorker" in navigator && "PushManager" in window)) return;
+    navigator.serviceWorker.ready
+      .then((registration) => registration.pushManager.getSubscription())
+      .then((subscription) => setPushEnabled(!!subscription))
+      .catch((error) => console.error("Error al verificar la suscripción push:", error));
   }, []);
 
+  // Verificar si ya está suscrito a notificaciones push
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (notificationRef.current && !notificationRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
+      if (!notificationRef.current?.contains(event.target as Node)) setIsOpen(false);
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside, true);
+    return () => document.removeEventListener("pointerdown", handleClickOutside, true);
   }, []);
 
-  // Función para manejar la suscripción a notificaciones push
   const handleSubscribeToPush = async () => {
-    if ("Notification" in window && Notification.permission !== "granted") {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        console.log("Permiso para notificaciones denegado");
-        return;
-      }
+    if ("Notification" in window && (await Notification.requestPermission()) !== "granted") {
+      console.log("Permiso para notificaciones denegado");
+      return;
     }
-
     try {
       await subscribeToPushNotifications();
       setPushEnabled(true);
@@ -64,13 +64,12 @@ const NotificationBell: React.FC = () => {
     <div className="relative" ref={notificationRef}>
       <Button
         variant="secondary"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleToggle}
         title="Notificaciones"
         aria-label="Notificaciones"
         size="xs"
       >
         <BellIcon className="w-6 h-6 md:w-7 md:h-7 animate-pulse md:animate-none" />
-
         {unreadCount > 0 && (
           <span className="absolute top-0 right-0 px-2 py-1 text-xs font-bold text-white bg-red-500 rounded-full">
             {unreadCount > 9 ? "9+" : unreadCount}
@@ -79,96 +78,89 @@ const NotificationBell: React.FC = () => {
       </Button>
 
       {isOpen && (
-        <div className="absolute right-0 p-2 z-50 mx-auto mt-4 -mr-32 overflow-hidden bg-white rounded-lg shadow-xl md:mr-0 w-80 dark:bg-gray-800">
-          <div className="flex items-center justify-between p-2 border-b dark:border-gray-700">
-            <h3 className="text-lg font-semibold text-gray-800 dark:text-white">
-              Notificaciones
-            </h3>
-            <Button
-              variant="any"
-              onClick={() => setIsOpen(false)}
-              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
-            >
-              ×
-            </Button>
-          </div>
-
-          {/* Botón para activar notificaciones push */}
-          <div className="p-2 text-right border-b dark:border-gray-700">
-            <Button
-              variant="any"
-              onClick={handleSubscribeToPush}
-              disabled={pushEnabled}
-              className={`text-sm px-3 py-1 rounded ${
-                pushEnabled
-                  ? "bg-gray-300 text-gray-700 dark:bg-gray-700 dark:text-gray-400 cursor-default"
-                  : "bg-blue-500 text-white hover:bg-blue-600 dark:bg-blue-700 dark:hover:bg-blue-800"
-              }`}
-            >
-              {pushEnabled ? "Notificaciones activadas" : "Activar notificaciones push"}
-            </Button>
-          </div>
-
-          <div className="overflow-y-auto max-h-96">
-            {notifications.length === 0 ? (
-              <p className="p-4 text-center text-gray-500 dark:text-gray-400">
-                No hay notificaciones
-              </p>
-            ) : (
-              notifications
-                .filter((n) => !n.isRead)
-                .map((notification) => (
-                  <div
-                    key={notification.id}
-                    className={`p-4 border-b dark:border-gray-700 mb-5 rounded-lg ${
-                      !notification.isRead ? "bg-blue-50 dark:bg-gray-700" : ""
-                    }`}
-                  >
-                    <h4 className="font-semibold text-gray-800 dark:text-white">
-                      {notification.title}
-                    </h4>
-                    <p className="text-sm text-gray-500 dark:text-gray-300">
-                      {notification.message}
-                    </p>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">
-                      {FormatDate(notification.createdAt, true)}
-                    </p>
-
-                    {/* Botón encuesta */}
-                    <div
-                      className={`flex mt-2 space-x-2 ${
-                        ["update_ticket", "new_ticket", "ticket"].includes(
-                          notification.referenceType || "",
-                        )
-                          ? "justify-center"
-                          : "justify-end"
-                      }`}
-                    >
-                      {["update_ticket", "new_ticket", "ticket"].includes(
-                        notification.referenceType || "",
-                      ) && (
-                        <div className="flex items-center w-fit">
-                          <ModalServey
-                            idTicket={notification.referenceId ? notification.referenceId : 0}
-                          />
-                        </div>
-                      )}
-
-                      {/* Marcar como leído solo a los roles 1 y 17 */}
-                      {[1, 17].includes(Number(rol)) && (
-                        <div className="flex items-center">
-                          <Button
-                            variant="any"
-                            onClick={() => markAsRead(notification.id)}
-                            className="p-2 mr-4 duration-300 ease-in-out bg-gray-200 rounded-full hover:text-white hover:bg-gray-700 dark:text-white focus:outline-none dark:hover:opacity-80 dark:bg-gray-500"
-                            icon={<Check className="w-4 h-4" />}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))
+        <div className="sidebar-scrollbar-scope absolute right-0 z-50 mt-3 w-95 max-w-[calc(100vw-1.5rem)] overflow-hidden bg-white border border-gray-200 rounded-2xl shadow-xl dark:bg-gray-900 dark:border-gray-700">
+          <div className="flex items-center gap-2 px-4 py-3.5 border-b border-gray-100 dark:border-gray-800">
+            <h3 className="text-base font-bold text-gray-900 dark:text-white">Notificaciones</h3>
+            {unreadCount > 0 && (
+              <span className="px-2 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full dark:bg-blue-900/50 dark:text-blue-300">
+                {unreadCount}
+              </span>
             )}
+            {canMarkAsRead && unread.length > 0 && (
+              <button
+                type="button"
+                onClick={() => Promise.all(unread.map((n) => markAsRead(n.id)))}
+                className="flex items-center gap-1 ml-auto text-xs font-medium text-left text-blue-600 hover:text-blue-700 dark:text-blue-400"
+              >
+                <Check className="w-4 h-4" /> Marcar todo como leído
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Cerrar notificaciones"
+              className={`p-1 text-gray-500 rounded-lg hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 ${canMarkAsRead && unread.length > 0 ? "" : "ml-auto"}`}
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {!pushEnabled && (
+            <div className="flex items-center gap-3 px-3.5 py-3 m-4 mb-0 border border-gray-100 rounded-xl bg-gray-100 dark:border-gray-800 dark:bg-gray-800">
+              <Bell className="w-5 h-5 text-blue-600 shrink-0 dark:text-blue-400" />
+              <p className="text-xs text-gray-600 dark:text-gray-300">
+                <span className="block text-sm font-semibold text-gray-900 dark:text-white">Mantente al día:</span>
+                Activar notificaciones push
+              </p>
+              <button
+                type="button"
+                onClick={handleSubscribeToPush}
+                className="px-3.5 py-1.5 ml-auto text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700"
+              >
+                Activar
+              </button>
+            </div>
+          )}
+
+          <div className="sidebar-scrollbar mx-1.5 my-1.5 px-2.5 py-2.5 space-y-3 overflow-y-auto max-h-105">
+            {unread.length === 0 && (
+              <p className="py-8 text-sm text-center text-gray-500 dark:text-gray-400">No hay notificaciones</p>
+            )}
+            {unread.map((n) => (
+              <div
+                key={n.id}
+                className="flex gap-3 p-4 border rounded-xl border-gray-100 bg-gray-100 dark:border-gray-800 dark:bg-gray-800"
+              >
+                <div className="flex items-center justify-center w-10 h-10 text-blue-700 bg-blue-100 rounded-full shrink-0 dark:bg-blue-900/50 dark:text-blue-300">
+                  <ClipboardCheck className="w-5 h-5" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between text-xs text-gray-500 uppercase dark:text-gray-400">
+                    {n.referenceType?.replace(/_/g, " ") || "General"}
+                    <span className="w-2.5 h-2.5 bg-blue-600 rounded-full dark:bg-blue-400" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-gray-900 dark:text-white">{n.title}</h4>
+                  <p className="mt-1 text-sm text-gray-600 wrap-break-word dark:text-gray-300">{n.message}</p>
+                  <p className="flex items-center gap-1.5 mt-2 text-xs text-gray-400">
+                    <Clock className="w-3.5 h-3.5" />
+                    {formatInTimeZone(n.createdAt, "America/Bogota", "dd/MM/yyyy • HH:mm")}
+                  </p>
+                  <div className="flex items-center justify-between mt-3">
+                    {TICKET_TYPES.includes(n.referenceType || "") && <ModalServey idTicket={n.referenceId || 0} />}
+                    {canMarkAsRead && (
+                      <button
+                        type="button"
+                        onClick={() => markAsRead(n.id)}
+                        aria-label="Marcar notificación como leída"
+                        className="p-2 ml-auto text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-blue-50 hover:text-blue-600 dark:bg-gray-700 dark:text-gray-200 dark:border-gray-700"
+                      >
+                        <Check className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
