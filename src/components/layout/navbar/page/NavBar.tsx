@@ -11,17 +11,16 @@ import { useTheme } from "@/context/blackWhiteContext";
 import { useUserProfile } from "@/context/userProfileContext";
 
 // * Icons
-import { BookOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
-import { SunIcon, MoonIcon } from "@heroicons/react/24/outline";
+import { PanelRightClose, PanelRightOpen } from "lucide-react";
 
 // * Components
 import NotificacionBell from "@/components/NotificationBell";
-import AccordionMenu from "../components/AccordionMenu";
 import SupportMenu from "../components/SupportMenu";
 import NavBarSearch from "../components/NavBarSearch";
 import UserMenu from "../components/UserMenu";
+import MobileMenuContent from "../components/MobileMenuContent";
 import ThemeToggle from "../components/ThemeToggle";
-import MobileMenuItem from "../components/MobileMenuItem";
+import SupportModal from "../components/SupportModal";
 
 import HelpDesk from "@/featuures/HelpDesk/Components/ModalCreateTicket";
 
@@ -54,9 +53,6 @@ const Navbar: React.FC = React.memo(() => {
     useState<boolean>(false);
 
   const [isMyPermissionsOpen, setIsMyPermissionsOpen] =
-    useState<boolean>(false);
-
-  const [isNotificationsOpen, setIsNotificationsOpen] =
     useState<boolean>(false);
 
   const [isSupportMenuOpen, setIsSupportMenuOpen] = useState<boolean>(false);
@@ -268,119 +264,14 @@ const Navbar: React.FC = React.memo(() => {
             <NavBarSearch actions={searchActions} />
           </div>
 
-          <div className="flex items-center md:hidden">
-            <AccordionMenu theme={theme}>
-              <div className="py-3 space-y-2">
-                <div className="px-4 py-2">
-                  <p className="text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
-                    Herramientas
-                  </p>
-                </div>
-
-                <div className="px-2">
-                  <MobileMenuItem
-                    icon={<BookOpen className="w-5 h-5" />}
-                    label="Soportes"
-                    onClick={handleOpenSupportMenu}
-                    theme={theme as "light" | "dark"}
-                  />
-                </div>
-
-                <div
-                  className={`
-                    my-3 border-t
-                    ${isDark ? "border-gray-700" : "border-[#e2f1f1]"}
-                  `}
-                />
-
-                <div className="px-4 py-2">
-                  <p className="text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
-                    Configuración
-                  </p>
-                </div>
-
-                <div className="px-2">
-                  <button
-                    type="button"
-                    onClick={handleToggleTheme}
-                    className={`
-                      flex items-center w-full gap-3
-                      px-4 py-3
-                      rounded-xl
-                      border
-                      transition-all duration-200
-                      ${isDark
-                        ? `
-                            bg-gray-800
-                            border-gray-700
-                            text-gray-200
-                            hover:bg-gray-700
-                          `
-                        : `
-                            bg-white
-                            border-[#d8eeee]
-                            text-gray-700
-                            hover:bg-[#effbfb]
-                            hover:border-[#b7e4e5]
-                            hover:text-[#008d93]
-                          `
-                      }
-                    `}
-                  >
-                    <div
-                      className={`
-                        flex items-center justify-center
-                        w-8 h-8
-                        rounded-lg
-                        ${isDark ? "bg-gray-700" : "bg-[#effbfb]"}
-                      `}
-                    >
-                      {theme === "light" ? (
-                        <MoonIcon className="w-5 h-5" />
-                      ) : (
-                        <SunIcon className="w-5 h-5" />
-                      )}
-                    </div>
-
-                    <span className="text-sm font-medium">
-                      {theme === "light" ? "Modo Oscuro" : "Modo Claro"}
-                    </span>
-                  </button>
-                </div>
-
-                {/* Divider */}
-
-                <div
-                  className={`
-                    my-3 border-t
-                    ${isDark ? "border-gray-700" : "border-[#e2f1f1]"}
-                  `}
-                />
-
-                <div className="px-4 py-2">
-                  <p className="text-[11px] font-semibold tracking-wider text-gray-400 uppercase">
-                    Cuenta
-                  </p>
-                </div>
-
-                <div className="px-2">
-                  <UserMenu
-                    items={userNavigation}
-                    theme={theme as "light" | "dark"}
-                    avatarUrl={imageUrl || defaultUserPicture}
-                    userIconUrl={userLogo}
-                    buttonClassName="
-                      w-full justify-between
-                      py-3
-                    "
-                    itemsClassName="relative w-full mt-2"
-                  />
-                </div>
-              </div>
-            </AccordionMenu>
-          </div>
-
-          <div className="items-center justify-end hidden gap-2 md:flex">
+          <MobileMenuContent
+            theme={theme as "light" | "dark"}
+            items={userNavigation}
+            avatarUrl={imageUrl || defaultUserPicture}
+            userIconUrl={userLogo}
+            onOpenSupport={handleOpenSupportMenu}
+            onToggleTheme={handleToggleTheme}
+          />          <div className="items-center justify-end hidden gap-2 md:flex">
             <ThemeToggle
               theme={theme as "light" | "dark"}
               onToggle={handleToggleTheme}
@@ -449,181 +340,12 @@ const Navbar: React.FC = React.memo(() => {
         onClose={handleCloseMyPermissions}
       />
 
-      {isNotificationsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="
-              absolute inset-0
-              bg-black/50
-              backdrop-blur-sm
-            "
-            onClick={() => setIsNotificationsOpen(false)}
-          />
-
-          <div className="relative z-10 w-full max-w-md">
-            <NotificacionBell />
-          </div>
-        </div>
-      )}
-
-      {isSupportMenuOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Overlay */}
-
-          <div
-            className="
-              absolute inset-0
-              bg-black/50
-              backdrop-blur-sm
-            "
-            onClick={handleCloseSupportMenu}
-          />
-
-          <div
-            className={`
-              relative z-10
-              w-full max-w-sm
-              overflow-hidden
-              rounded-2xl
-              border
-              shadow-2xl
-              ${isDark
-                ? "bg-gray-800 border-gray-700"
-                : "bg-white border-[#ccebec]"
-              }
-            `}
-          >
-            {/* Header */}
-
-            <div
-              className={`
-                flex items-center justify-between
-                px-6 py-4
-                border-b
-                ${isDark
-                  ? "bg-gray-800 border-gray-700"
-                  : "bg-[#effbfb] border-[#b7e4e5]"
-                }
-              `}
-            >
-              <div className="flex items-center gap-3">
-                <div
-                  className={`
-                    flex items-center justify-center
-                    w-9 h-9
-                    rounded-lg
-                    ${isDark
-                      ? "bg-gray-700 text-[#008d93]"
-                      : "bg-white text-[#008d93]"
-                    }
-                  `}
-                >
-                  <BookOpen className="w-5 h-5" />
-                </div>
-
-                <div>
-                  <h3
-                    className={`
-                      text-base font-semibold
-                      ${isDark ? "text-gray-100" : "text-gray-700"}
-                    `}
-                  >
-                    Enlaces de Soporte
-                  </h3>
-
-                  <p className="mt-0.5 text-xs text-gray-400">
-                    Recursos y herramientas
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleCloseSupportMenu}
-                aria-label="Cerrar soporte"
-                className={`
-                  flex items-center justify-center
-                  w-8 h-8
-                  rounded-lg
-                  transition-colors
-                  ${isDark
-                    ? `
-                        text-gray-400
-                        hover:bg-gray-700
-                        hover:text-gray-200
-                      `
-                    : `
-                        text-gray-400
-                        hover:bg-white
-                        hover:text-[#008d93]
-                      `
-                  }
-                `}
-              >
-                <span className="text-xl leading-none">×</span>
-              </button>
-            </div>
-
-            {/* Links */}
-
-            <div className="p-4">
-              <div className="space-y-2">
-                {SUPPORT_LINKS.map((link) => (
-                  <a
-                    key={link.name}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleCloseSupportMenu}
-                    className={`
-                      flex items-center
-                      w-full
-                      px-4 py-3
-                      rounded-xl
-                      border
-                      transition-all duration-200
-                      ${isDark
-                        ? `
-                            border-gray-700
-                            text-gray-200
-                            hover:bg-gray-700
-                            hover:border-gray-600
-                          `
-                        : `
-                            border-[#d8eeee]
-                            text-gray-700
-                            hover:bg-[#effbfb]
-                            hover:border-[#b7e4e5]
-                            hover:text-[#008d93]
-                          `
-                      }
-                    `}
-                  >
-                    <span className="text-sm font-medium">{link.name}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* Footer */}
-
-            <div
-              className={`
-                px-6 py-3
-                border-t
-                ${isDark
-                  ? "bg-gray-800 border-gray-700"
-                  : "bg-[#f5fbfb] border-[#d8eeee]"
-                }
-              `}
-            >
-              <p className="text-xs text-gray-400">
-                Selecciona una opción para continuar.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      <SupportModal
+        isOpen={isSupportMenuOpen}
+        isDark={isDark}
+        links={SUPPORT_LINKS}
+        onClose={handleCloseSupportMenu}
+      />
     </>
   );
 });
