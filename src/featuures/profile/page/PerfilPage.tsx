@@ -3,6 +3,7 @@ import React, { Suspense, lazy } from "react";
 import { usePerfil } from "@/featuures/profile/hooks/UseProfile";
 import UserDataUpdateForm from "@/featuures/profile/components/UserDataUpdateForm";
 import LoadingSpinner from "@/components/common/LoadingSpinner/LoadingSpinner";
+import HeaderPage from "@/components/common/HeaderPage/HeaderPage";
 import trash from "/assets/trash.svg";
 import upload from "/assets/upload.svg";
 
@@ -69,23 +70,33 @@ const Perfil: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 xl:grid-cols-1 gap-8">
-          {/* Profile Information Card */}
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden">
-            {/* Header with profile photo and basic info */}
-            <div className="bg-linear-to-r from-teal-500 to-teal-600 p-6">
-              <div className="flex items-center gap-6">
-                <img
-                  src={profile.photo}
-                  alt="Profile"
-                  className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white shadow-lg object-cover"
-                />
-                <div className="text-white">
-                  <h1 className="text-2xl md:text-3xl font-bold">
-                    {profile.name} {profile.lastname}
-                  </h1>
+    <>
+      <HeaderPage
+        title="Mi Perfil"
+        description="Consulta y gestiona tu información personal, balances y seguridad de tu cuenta"
+        breadcrumb={[
+          { label: "Inicio", path: "/home" },
+          { label: "Mi Perfil", path: "" },
+        ]}
+      />
+
+      <div className="mb-11">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 xl:grid-cols-1 gap-8">
+            {/* Profile Information Card */}
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden">
+              {/* Header with profile photo and basic info */}
+              <div className="bg-linear-to-r from-teal-500 to-teal-600 p-6">
+                <div className="flex items-center gap-6">
+                  <img
+                    src={profile.photo}
+                    alt="Profile"
+                    className="w-24 h-24 md:w-32 md:h-32 rounded-full border-4 border-white shadow-lg object-cover"
+                  />
+                  <div className="text-white">
+                    <h2 className="text-2xl md:text-3xl font-bold">
+                      {profile.name} {profile.lastname}
+                    </h2>
                   <p className="text-teal-100 text-lg mt-1">{profile.rol}</p>
                   <div className="flex items-center gap-2 mt-2">
                     <span className="text-teal-100 text-sm">
@@ -146,6 +157,7 @@ const Perfil: React.FC = () => {
         />
       </Suspense>
     </div>
+    </>
   );
 };
 
