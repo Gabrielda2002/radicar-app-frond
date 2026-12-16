@@ -86,11 +86,11 @@ const Home = () => {
         >
           <div className="container mx-auto space-y-3">
             {/* BEGIN: Header institucional con gradiente */}
-            <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-teal-900 via-teal-800 to-teal-950 p-4 shadow-lg sm:p-5 lg:p-6">
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-teal-500 to-teal-600 p-4 shadow-lg sm:p-5 lg:p-6 dark:from-teal-600 dark:to-teal-700">
               <div className="pointer-events-none absolute -bottom-16 -right-12 h-80 w-80 rounded-full bg-teal-500/10 blur-3xl" />
               <div className="pointer-events-none absolute -top-20 right-1/4 h-60 w-60 rounded-full bg-teal-400/10 blur-2xl" />
               <div className="relative z-10 max-w-none space-y-1">
-                <span className="inline-flex items-center gap-2 rounded-md border border-teal-400/25 bg-teal-500/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-teal-200">
+                <span className="inline-flex items-center gap-2 rounded-md border border-teal-400/25 bg-teal-500/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white">
                   SOMOS NORDVITAL IPS
                 </span>
                 <h1 className="text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl lg:text-3xl lg:whitespace-nowrap">
