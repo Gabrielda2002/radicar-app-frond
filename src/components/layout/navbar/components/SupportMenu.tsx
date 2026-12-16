@@ -36,8 +36,9 @@ export const SupportMenu: React.FC<SupportMenuProps> = ({
       <MenuButton
         as={Button}
         variant="secondary"
-        className={buttonClassName}
-        icon={<BookOpen className="h-4 w-4" />}
+        size="xs"
+        className={`h-9 lg:h-12 text-xs lg:text-sm ${buttonClassName ?? ""}`}
+        icon={<BookOpen className="w-5 h-5 lg:w-6 lg:h-7" />}
         onClick={onOpen}
       >
         Soportes

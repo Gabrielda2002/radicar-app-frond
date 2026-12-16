@@ -68,8 +68,9 @@ const NotificationBell: React.FC<NotificationBellProps> = ({ onOpen }) => {
         title="Notificaciones"
         aria-label="Notificaciones"
         size="xs"
+        className="h-9 w-9 lg:h-12 lg:w-12"
       >
-        <BellIcon className="w-6 h-6 md:w-7 md:h-7 animate-pulse md:animate-none" />
+        <BellIcon className="w-5 h-5 lg:w-7 lg:h-7 animate-pulse md:animate-none" />
         {unreadCount > 0 && (
           <span className="absolute top-0 right-0 px-2 py-1 text-xs font-bold text-white bg-red-500 rounded-full">
             {unreadCount > 9 ? "9+" : unreadCount}

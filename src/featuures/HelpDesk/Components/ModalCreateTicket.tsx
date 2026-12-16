@@ -193,8 +193,9 @@ const HelpDesk = () => {
         title="Solicitar Soporte"
         variant="secondary"
         size="xs"
+        className="h-9 w-9 lg:h-12 lg:w-12"
       >
-        <MdSupportAgent className="w-6 h-6 md:w-7 md:h-7" />
+        <MdSupportAgent className="w-5 h-5 lg:w-7 lg:h-7" />
       </Button>
 
       <FormModal

@@ -1,10 +1,6 @@
-// * Functions and Hooks
-
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-
 import Cookies from "js-cookie";
 import { NavLink } from "react-router-dom";
-
 import { useAuth } from "@/context/authContext";
 import { useSidebar } from "@/context/sidebarContext";
 import { useTheme } from "@/context/blackWhiteContext";
@@ -223,11 +219,12 @@ const Navbar: React.FC = React.memo(() => {
           className="
             flex items-center justify-between
             w-full
-            px-3 py-2.5
-            md:px-5 md:py-3
+            px-2 py-2
+            md:px-3 md:py-2.5
+            lg:px-5 lg:py-3
           "
         >
-          <div className="flex items-center min-w-0 gap-3">
+          <div className="flex items-center min-w-0 gap-1.5 md:gap-2 lg:gap-3">
             <Button
               variant="secondary"
               title="Abrir/Cerrar Sidebar"
@@ -271,7 +268,7 @@ const Navbar: React.FC = React.memo(() => {
             userIconUrl={userLogo}
             onOpenSupport={handleOpenSupportMenu}
             onToggleTheme={handleToggleTheme}
-          />          <div className="items-center justify-end hidden gap-2 md:flex">
+          />          <div className="items-center justify-end hidden gap-0.5 lg:gap-2 md:flex">
             <ThemeToggle
               theme={theme as "light" | "dark"}
               onToggle={handleToggleTheme}
@@ -290,6 +287,7 @@ const Navbar: React.FC = React.memo(() => {
                 onOpen={() => closeOtherPanels("support")}
                 links={SUPPORT_LINKS}
                 theme={theme as "light" | "dark"}
+                buttonClassName="px-2 lg:px-3"
                 itemsClassName="
                   absolute
                   right-0
@@ -308,7 +306,7 @@ const Navbar: React.FC = React.memo(() => {
               />
             </div>
 
-            <div className="relative ml-1">
+            <div className="relative lg:ml-1">
               <UserMenu
                 key={panelKeys.profile}
                 onOpen={() => closeOtherPanels("profile")}
@@ -316,6 +314,7 @@ const Navbar: React.FC = React.memo(() => {
                 theme={theme as "light" | "dark"}
                 avatarUrl={imageUrl || defaultUserPicture}
                 userIconUrl={userLogo}
+                buttonClassName="px-2 lg:px-3"
                 itemsClassName="
                   absolute
                   right-0

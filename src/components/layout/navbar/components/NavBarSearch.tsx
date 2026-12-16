@@ -164,7 +164,7 @@ const NavBarSearch = ({ actions }: NavBarSearchProps) => {
   };
 
   return (
-    <div className="relative mx-2 min-w-0 flex-1 md:mx-auto md:max-w-xl" ref={containerRef}>
+    <div className="relative mx-1.5 min-w-0 flex-1 md:mx-2 lg:mx-auto md:max-w-md lg:max-w-xl" ref={containerRef}>
       <form
         className="flex h-10 overflow-hidden rounded-full border border-gray-300 bg-gray-50 transition focus-within:border-[#008d93] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#008d93]/15 dark:border-gray-700 dark:bg-gray-800 dark:focus-within:bg-gray-900"
         role="search"
