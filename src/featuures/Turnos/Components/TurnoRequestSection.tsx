@@ -169,12 +169,15 @@ const TurnoRequestSection = ({
             </h1>
             {unavailable ? (
               <div className="space-y-4">
+                {error ? <TurnoNotice message={error} /> : null}
                 <TurnoNotice
                   message={
-                    config.services.length === 0 &&
-                    selectableClassifications.length === 0
-                      ? "Esta sede no tiene servicios habilitados. No es posible emitir un nuevo turno. Solicita orientación al personal de la sede."
-                      : "Esta sede no tiene opciones completas para emitir turnos. Solicita orientación al personal de la sede."
+                    config.classifications.length === 0
+                      ? "En este momento no hay trámites disponibles en el horario de atención de esta sede. Intenta nuevamente dentro del horario habilitado o solicita orientación al personal de la sede."
+                      : config.services.length === 0 &&
+                          selectableClassifications.length === 0
+                        ? "Esta sede no tiene servicios habilitados. No es posible emitir un nuevo turno. Solicita orientación al personal de la sede."
+                        : "Esta sede no tiene opciones completas para emitir turnos. Solicita orientación al personal de la sede."
                   }
                 />
                 <Button
@@ -226,8 +229,18 @@ const TurnoRequestSection = ({
                     <TurnoNotice message={locationError || error || ""} />
                   ) : null}
                   {!isAtril && activeTicket ? (
-                    <div role="status" className="p-4 text-sm bg-teal-50 rounded-xl dark:bg-teal-950/40">
-                      <p>Ya tienes el turno {activeTicket.ticketCode} en {activeTicket.headquarterName}{activeTicket.floor ? ` · ${activeTicket.floor.name}` : ""}.</p>
+                    <div
+                      role="status"
+                      className="p-4 text-sm bg-teal-50 rounded-xl dark:bg-teal-950/40"
+                    >
+                      <p>
+                        Ya tienes el turno {activeTicket.ticketCode} en{" "}
+                        {activeTicket.headquarterName}
+                        {activeTicket.floor
+                          ? ` · ${activeTicket.floor.name}`
+                          : ""}
+                        .
+                      </p>
                       <Link
                         className="mt-2 inline-block font-semibold underline"
                         to={`/turnos/ticket/${encodeURIComponent(activeTicket.ticketToken)}`}
@@ -278,7 +291,10 @@ const TurnoRequestSection = ({
                               : "Continuar"}
                     </Button>
                   </div>
-                  {import.meta.env.DEV && !isAtril && step === 5 && !activeTicket ? (
+                  {import.meta.env.DEV &&
+                  !isAtril &&
+                  step === 5 &&
+                  !activeTicket ? (
                     <Button
                       type="button"
                       variant="outline"

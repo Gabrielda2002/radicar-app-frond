@@ -34,7 +34,7 @@ const TurnoRequestSummary = ({
     ["Paciente", values.name],
     ["Documento", `${documentType} ${values.documentNumber}`],
     ["Celular", values.phoneNumber],
-    ["Clasificación", classification?.name],
+    ["Clasificación", classification?.name ?? "No disponible"],
   ];
   return (
     <div className="space-y-6">
