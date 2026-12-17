@@ -75,6 +75,42 @@ export interface ITurnoSedeServicios {
   assignedServiceIds: number[];
   services: { id: number; name: string; isAssigned: boolean }[];
 }
+
+export interface ITurnoSedeClassificationItem {
+  id: number;
+  code: string;
+  name: string;
+  isAssigned: boolean;
+  opensAt: string | null;
+  closesAt: string | null;
+}
+
+export interface ITurnoSedeClassifications {
+  headquarterId: number;
+  assignedClassificationIds: number[];
+  classifications: ITurnoSedeClassificationItem[];
+}
+
+export interface ITurnoSedeClassificationInput {
+  classificationId: number;
+  opensAt: string | null;
+  closesAt: string | null;
+}
+
+export interface ITurnoSedeClassificationSavedItem {
+  classificationId: number;
+  code: string;
+  name: string;
+  opensAt: string | null;
+  closesAt: string | null;
+}
+
+export interface ITurnoSedeClassificationsSaveResponse {
+  message: string;
+  headquarterId: number;
+  classifications: ITurnoSedeClassificationSavedItem[];
+}
+
 export interface ITurnoServiceAdmin {
   id: number;
   name: string;

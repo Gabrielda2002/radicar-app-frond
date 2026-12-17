@@ -27,8 +27,10 @@ interface UseStoreTurnoRequest {
   isLoading: boolean;
   version: number;
   load: (slug: string) => Promise<void>;
+  refreshConfig: (slug: string) => Promise<ITurnoSedeConfig | null>;
   verify: (identity: ITurnoIdentity) => Promise<ITurnoVerification | null>;
   submit: (request: ITurnoRequest) => Promise<TurnoIssueResultType | null>;
+  clearError: () => void;
   clearVerification: () => void;
   reset: () => void;
 }
@@ -67,6 +69,23 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
           });
       } finally {
         if (get().version === version) set({ isLoading: false });
+      }
+    },
+
+    refreshConfig: async (slug) => {
+      const currentVersion = get().version;
+      try {
+        const config = await fetchTurnoConfig(slug);
+        if (
+          slug &&
+          get().version === currentVersion &&
+          get().data.slug === slug
+        ) {
+          set((state) => ({ data: { ...state.data, config } }));
+        }
+        return config;
+      } catch {
+        return null;
       }
     },
 
@@ -116,6 +135,8 @@ export const useStoreTurnoRequest = create<UseStoreTurnoRequest>(
         if (get().version === version) set({ isLoading: false });
       }
     },
+
+    clearError: () => set({ error: null, errorStatus: null }),
 
     clearVerification: () =>
       set({

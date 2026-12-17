@@ -278,6 +278,36 @@
   }
 }
 
+/* Animación del aviso de llamado de la pantalla de turnos */
+@keyframes tv-call-wave {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0.16;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+@layer components {
+  .tv-call-wave {
+    opacity: 0;
+    animation: tv-call-wave 2.4s ease-out infinite;
+    will-change: transform, opacity;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-call-wave {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
 .sidebar-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;

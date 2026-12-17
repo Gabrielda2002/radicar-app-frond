@@ -4,13 +4,15 @@ import { AlertCircle, RefreshCw } from "lucide-react";
 import LoadingState from "@/components/common/LoadingState";
 import { useStoreTurnoTv } from "../store/useStoreTurnoTv";
 import { useTurnoTvLive } from "../hooks/useTurnoTvLive";
+import { useTvCallOverlay } from "../hooks/useTvCallOverlay";
 import { TvHeader } from "../Components/Tv/TvHeader";
 import { TvAudioDiagnostics } from "../Components/Tv/TvAudioDiagnostics";
 import { TvOfflineBanner } from "../Components/Tv/TvOfflineBanner";
-import { TvHighlightedTurn } from "../Components/Tv/TvHighlightedTurn";
+import { TvCallOverlay } from "../Components/Tv/TvCallOverlay";
+import { TvCurrentCall } from "../Components/Tv/TvCurrentCall";
+import { TvMediaPlayer } from "../Components/Tv/TvMediaPlayer";
 import { TvRecentCalls } from "../Components/Tv/TvRecentCalls";
 import { TvTurnList } from "../Components/Tv/TvTurnList";
-import { TvWaitingState } from "../Components/Tv/TvWaitingState";
 
 const TurnoTvPage = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -51,6 +53,11 @@ const TurnoTvScreen = ({ slug, floorId, invalidFloor }: {
 
   const audio = useTurnoTvLive(slug, floorId, data?.tvRoom);
   const { soundEnabled, toggleSound } = audio;
+
+  const activeTurns = data?.activeTurns || [];
+  const highlightedTurn =
+    activeTurns.find((turn) => turn.status === "LLAMADO") ?? null;
+  const overlayVisible = useTvCallOverlay(highlightedTurn);
 
   useEffect(() => {
     if (slug && !invalidFloor) {
@@ -99,16 +106,24 @@ const TurnoTvScreen = ({ slug, floorId, invalidFloor }: {
     );
   }
 
-  const activeTurns = data?.activeTurns || [];
   const upcomingTurns = data?.upcomingTurns || [];
   const recentCalls = data?.recentCalls ?? [];
-  const highlightedTurn = activeTurns.find((turn) => turn.status === "LLAMADO");
+  const recentCallsWithoutActive = highlightedTurn
+    ? recentCalls.filter(
+        (call) =>
+          !(
+            call.ticketCode === highlightedTurn.ticketCode &&
+            (!highlightedTurn.calledAt ||
+              call.calledAt === highlightedTurn.calledAt)
+          ),
+      )
+    : recentCalls;
   const locationName = data?.floor
     ? `${data.headquarter.name} · ${data.floor.name}`
     : data?.headquarter.name;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-white selection:bg-emerald-500 selection:text-slate-950">
+    <div className="flex min-h-dvh flex-col bg-slate-950 text-white selection:bg-emerald-500 selection:text-slate-950 md:h-dvh md:overflow-hidden">
       <TvHeader
         headquarterName={locationName}
         isLiveConnected={isLiveConnected}
@@ -128,20 +143,17 @@ const TurnoTvScreen = ({ slug, floorId, invalidFloor }: {
 
       <TvOfflineBanner isOutdated={isOutdated} />
 
-      <main className="grid flex-1 grid-cols-1 gap-4 p-4 sm:p-6 lg:grid-cols-5 lg:grid-rows-[minmax(min-content,1fr)_auto]">
-        <div className="flex min-w-0 flex-col lg:col-span-3">
-          {highlightedTurn ? (
-            <TvHighlightedTurn turn={highlightedTurn} />
-          ) : (
-            <TvWaitingState />
-          )}
+      <main className="grid min-h-0 flex-1 grid-cols-1 gap-2.5 p-2.5 md:grid-cols-5 md:grid-rows-[minmax(0,1fr)_auto] xl:gap-3.5 xl:p-4 2xl:gap-4 2xl:p-6">
+        <div className="flex min-h-0 min-w-0 flex-col md:col-span-3">
+          <TvMediaPlayer paused={overlayVisible} />
         </div>
 
-        <div className="flex min-w-0 flex-col lg:col-span-2">
-          <TvRecentCalls calls={recentCalls} />
+        <div className="flex min-h-0 min-w-0 flex-col gap-2.5 md:col-span-2 xl:gap-3.5 2xl:gap-4">
+          {highlightedTurn ? <TvCurrentCall turn={highlightedTurn} /> : null}
+          <TvRecentCalls calls={recentCallsWithoutActive} />
         </div>
 
-        <div className="min-w-0 lg:col-span-full">
+        <div className="min-w-0 md:col-span-full">
           <TvTurnList turns={upcomingTurns} />
         </div>
       </main>
@@ -149,13 +161,17 @@ const TurnoTvScreen = ({ slug, floorId, invalidFloor }: {
       {!soundEnabled && (
         <aside
           aria-label="Aviso de sonido"
-          className="border-t border-slate-800 bg-slate-900/60 px-4 py-3 text-center text-xs font-medium text-slate-400"
+          className="shrink-0 border-t border-slate-800 bg-slate-900/60 px-3 py-1.5 text-center text-[11px] font-medium text-slate-400 xl:px-4 xl:py-2 2xl:py-3 2xl:text-xs"
         >
           El audio está desactivado. Para escuchar los llamados por voz, pulsa
           el botón <strong className="text-amber-300">«Activar audio»</strong>{" "}
           en la barra superior.
         </aside>
       )}
+
+      {overlayVisible && highlightedTurn ? (
+        <TvCallOverlay turn={highlightedTurn} />
+      ) : null}
     </div>
   );
 };

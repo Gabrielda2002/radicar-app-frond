@@ -23,34 +23,39 @@ export const TvRecentCalls = ({ calls }: TvRecentCallsProps) => {
   return (
     <section
       aria-labelledby="recent-calls-title"
-      className="flex-1 p-5 bg-slate-900/70 border border-slate-800 rounded-3xl"
+      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 xl:rounded-3xl xl:p-3.5 2xl:p-5"
     >
       <h2
         id="recent-calls-title"
-        className="flex items-center gap-2 pb-3 text-lg font-bold text-white border-b border-slate-800 sm:text-xl"
+        className="flex shrink-0 items-center gap-1.5 border-b border-slate-800 pb-1.5 text-sm font-bold text-white xl:gap-2 xl:pb-2.5 xl:text-lg 2xl:pb-3 2xl:text-xl"
       >
-        <History className="h-5 w-5 text-emerald-400" aria-hidden="true" />
+        <History
+          className="h-4 w-4 text-emerald-400 xl:h-5 xl:w-5"
+          aria-hidden="true"
+        />
         Últimos llamados
       </h2>
       {!hasCalls ? (
-        <p className="pt-3 text-slate-300">No hay llamados recientes</p>
+        <p className="pt-2 text-xs text-slate-300 xl:pt-3 xl:text-base">
+          No hay llamados recientes
+        </p>
       ) : (
-        <ol className="mt-3 space-y-2">
+        <ol className="mt-1.5 flex min-h-0 flex-1 flex-col gap-1 overflow-hidden xl:mt-2.5 xl:gap-1.5 2xl:mt-3 2xl:gap-2">
           {calls.slice(0, 5).map((call) => (
             <li
               key={`${call.ticketCode}-${call.calledAt}`}
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-3 py-2 bg-slate-950/60 border border-slate-800 rounded-xl"
+              className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 rounded-lg border border-slate-800 bg-slate-950/60 px-2 py-1 xl:gap-x-3 xl:rounded-xl xl:px-3 xl:py-1.5 2xl:py-2"
             >
-              <span className="font-mono text-2xl font-black text-emerald-300">
+              <span className="font-mono text-base font-black leading-tight text-emerald-300 xl:text-xl 2xl:text-2xl">
                 {call.ticketCode}
               </span>
-              <div className="min-w-0 wrap-anywhere">
+              <div className="min-w-0">
                 {call.patientDisplayName?.trim() ? (
-                  <p className="text-lg font-bold text-white">
+                  <p className="truncate text-xs font-bold leading-tight text-white xl:text-sm 2xl:text-lg">
                     {call.patientDisplayName.trim()}
                   </p>
                 ) : null}
-                <p className="text-base font-medium text-slate-200">
+                <p className="truncate text-[11px] font-medium leading-tight text-slate-200 xl:text-xs 2xl:text-base">
                   {call.moduloName?.trim() ||
                     (call.moduloCode
                       ? `Módulo ${call.moduloCode}`
@@ -59,7 +64,7 @@ export const TvRecentCalls = ({ calls }: TvRecentCallsProps) => {
               </div>
               <time
                 dateTime={call.calledAt}
-                className="text-right text-sm font-semibold whitespace-nowrap tabular-nums text-slate-300 sm:text-base"
+                className="whitespace-nowrap text-right text-[11px] font-semibold tabular-nums text-slate-300 xl:text-xs 2xl:text-base"
               >
                 {formatRelativeTime(call.calledAt)}
               </time>

@@ -19,6 +19,7 @@ import TurnoSedePickerModal, {
 } from "../Components/TurnoSedePickerModal";
 import TurnoModulosSection from "../Components/TurnoModulosSection";
 import TurnoSedeServiciosSection from "../Components/TurnoSedeServiciosSection";
+import TurnoSedeClassificationsSection from "../Components/TurnoSedeClassificationsSection";
 import TurnoFloorsSection from "../Components/TurnoFloorsSection";
 import TurnoAtrilSection from "../Components/TurnoAtrilSection";
 
@@ -146,7 +147,7 @@ const TurnoAdminPage = () => {
         </h2>
         <p className="text-sm text-slate-500 dark:text-gray-400">
           {canEdit
-            ? "Configura pisos, servicios, módulos, atriles y enlaces públicos por sede."
+            ? "Configura clasificaciones, horarios, pisos, servicios, módulos, atriles y enlaces públicos por sede."
             : "Consulta la configuración de turnos por sede · Solo lectura"}
         </p>
       </div>
@@ -261,6 +262,14 @@ const TurnoAdminPage = () => {
                     (revisions[selected.headquarterId] ?? 0) + 1,
                 }))
               }
+            />
+          ) : null}
+          {selectedConfig ? (
+            <TurnoSedeClassificationsSection
+              key={`classifications-${selected.headquarterId}`}
+              headquarterId={selected.headquarterId}
+              headquarterName={selected.headquarterName}
+              canEdit={canEdit}
             />
           ) : null}
           {selectedConfig ? (

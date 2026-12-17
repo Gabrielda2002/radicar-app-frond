@@ -45,7 +45,7 @@ const moduloSchema = Yup.object({
     .min(2, "El nombre debe tener al menos 2 caracteres")
     .max(100, "El nombre debe tener máximo 100 caracteres")
     .required("El nombre es requerido"),
-  floorId: Yup.string().defined(),
+  floorId: Yup.string().optional(),
 });
 
 const TurnoModulosSection = ({

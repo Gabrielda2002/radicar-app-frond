@@ -75,6 +75,25 @@ const getLocation = (): Promise<GeolocationPosition> =>
     );
   });
 
+const isClassificationSelectable = (
+  config: ITurnoSedeConfig,
+  code: string,
+): boolean => {
+  const item = config.classifications.find((option) => option.code === code);
+  if (!item) return false;
+  if (config.services.length === 0 && item.requiresServiceSelection !== false) {
+    return false;
+  }
+  return true;
+};
+
+const getSelectableClassifications = (config: ITurnoSedeConfig) =>
+  config.services.length === 0
+    ? config.classifications.filter(
+        ({ requiresServiceSelection }) => requiresServiceSelection === false,
+      )
+    : config.classifications;
+
 interface UseTurnoRequestFormOptions {
   mode?: "public" | "atril";
   onCredentialLost?: () => void;
@@ -91,12 +110,17 @@ export const useTurnoRequestForm = (
   const [step, setStep] = useState<number>(0);
   const [isLocating, setIsLocating] = useState<boolean>(false);
   const [locationError, setLocationError] = useState<string | null>(null);
-  const [issuedTicket, setIssuedTicket] =
-    useState<ITurnoCreatedTicket | null>(null);
-  const [activeTicket, setActiveTicket] = useState<TurnoIssueResultType["activeTicket"]>();
+  const [issuedTicket, setIssuedTicket] = useState<ITurnoCreatedTicket | null>(
+    null,
+  );
+  const [activeTicket, setActiveTicket] =
+    useState<TurnoIssueResultType["activeTicket"]>();
   const classificationSchema = Yup.object({
     classification: Yup.string()
-      .oneOf(config.classifications.map(({ code }) => code), "Selecciona una clasificación válida")
+      .oneOf(
+        config.classifications.map(({ code }) => code),
+        "Selecciona una clasificación válida",
+      )
       .required("Selecciona el trámite que vas a realizar"),
   });
   const serviceSchema = Yup.object({
@@ -115,6 +139,8 @@ export const useTurnoRequestForm = (
   const active = useRef(true);
   const verify = useStoreTurnoRequest((state) => state.verify);
   const submit = useStoreTurnoRequest((state) => state.submit);
+  const refreshConfig = useStoreTurnoRequest((state) => state.refreshConfig);
+  const clearError = useStoreTurnoRequest((state) => state.clearError);
   const isExistingPatient = useStoreTurnoRequest(
     (state) => state.data.verification?.exists === true,
   );
@@ -154,7 +180,10 @@ export const useTurnoRequestForm = (
     setStep(patient ? 2 : 1);
   };
 
-  const issue = async (values: ITurnoRequestForm) => {
+  const issue = async (
+    values: ITurnoRequestForm,
+    helpers: FormikHelpers<ITurnoRequestForm>,
+  ) => {
     try {
       const classification = config.classifications.find(
         ({ code }) => code === values.classification,
@@ -190,9 +219,36 @@ export const useTurnoRequestForm = (
         }
       }
       const result = await submit(request);
-      if (!result || !active.current) {
-        if (isAtril && useStoreTurnoRequest.getState().errorStatus === 403)
+      if (!active.current) return;
+      if (!result) {
+        const errorStatus = useStoreTurnoRequest.getState().errorStatus;
+        if (isAtril && errorStatus === 403) {
           onCredentialLost?.();
+          return;
+        }
+        if (errorStatus === 400) {
+          const refreshed = await refreshConfig(slug);
+          if (!active.current || !refreshed) return;
+          if (!isClassificationSelectable(refreshed, values.classification)) {
+            await helpers.setValues(
+              { ...values, classification: "", serviceId: "" },
+              false,
+            );
+            helpers.setTouched({}, false);
+            if (getSelectableClassifications(refreshed).length > 0) {
+              setStep(2);
+            }
+          } else if (
+            requiresService &&
+            !refreshed.services.some(
+              ({ id }) => String(id) === values.serviceId,
+            )
+          ) {
+            await helpers.setFieldValue("serviceId", "", false);
+            helpers.setTouched({}, false);
+            if (refreshed.services.length > 0) setStep(3);
+          }
+        }
         return;
       }
       if (result.activeTicket) {
@@ -202,7 +258,11 @@ export const useTurnoRequestForm = (
       } else {
         const { token, floor, headquarter } = result.ticket;
         navigate(`/turnos/ticket/${encodeURIComponent(token)}`, {
-          state: { requestSlug: slug, headquarterId: headquarter.id, issuedFloor: floor },
+          state: {
+            requestSlug: slug,
+            headquarterId: headquarter.id,
+            issuedFloor: floor,
+          },
         });
       }
     } catch (error: unknown) {
@@ -242,6 +302,7 @@ export const useTurnoRequestForm = (
       setActiveTicket(undefined);
       if (step === 0) return identify(values, helpers);
       if (step > 0 && step < 5) {
+        clearError();
         helpers.setTouched({});
         const classification = config.classifications.find(
           ({ code }) => code === values.classification,
@@ -253,7 +314,7 @@ export const useTurnoRequestForm = (
         );
         return;
       }
-      await issue(values);
+      await issue(values, helpers);
     },
   });
 
@@ -266,6 +327,7 @@ export const useTurnoRequestForm = (
   const goBack = () => {
     setLocationError(null);
     setActiveTicket(undefined);
+    clearError();
     formik.setTouched({});
     setStep((current) => {
       if (current === 4 && !requiresServiceSelection) return 2;
@@ -287,6 +349,7 @@ export const useTurnoRequestForm = (
     setStep(0);
     formik.resetForm();
     clearVerification();
+    void refreshConfig(slug);
   };
 
   const goToClassification = () => setStep(2);

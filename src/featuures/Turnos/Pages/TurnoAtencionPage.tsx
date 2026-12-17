@@ -4,6 +4,7 @@ import { useAuth } from "@/context/authContext";
 import Button from "@/components/common/Ui/Button";
 import Input from "@/components/common/Ui/Input";
 import Select from "@/components/common/Ui/Select";
+import Textarea from "@/components/common/Ui/Textarea";
 import { useStoreTurnoAtencion } from "../store/useStoreTurnoAtencion";
 import type { ITurnoAtencionActiveTurn } from "@/models/ITurnoAtencion";
 import TurnoAtencionSessionSetup from "../Components/TurnoAtencionSessionSetup";
@@ -194,6 +195,7 @@ const TurnoAtencionPage = () => {
               <div className="min-w-0">
                 {data.activeTurn ? (
                   <ActiveTurnCard
+                    key={data.activeTurn.id}
                     turn={data.activeTurn}
                     isMutating={
                       isMutating ||
@@ -285,6 +287,7 @@ const ActiveTurnCard = ({
   transferOptions,
   onAction,
 }: ActiveTurnCardProps) => {
+  const [attentionNotes, setAttentionNotes] = useState("");
   const isCalled = turn.status === "LLAMADO";
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7 dark:border-gray-700 dark:bg-gray-800">
@@ -320,53 +323,75 @@ const ActiveTurnCard = ({
           {turn.priority === "PRIORITARIO" ? "Prioritario" : "General"}
         </span>
       </div>
-      <div className="mt-5 flex flex-wrap gap-3">
-        {isCalled ? (
-          <>
-            <Button
-              type="button"
-              disabled={isMutating}
-              onClick={() => void onAction("RELLAMAR")}
-              variant="outline"
-              size="sm"
-              className="rounded-lg text-sm font-bold"
-            >
-              Rellamar
-            </Button>
-            <Button
-              type="button"
-              disabled={isMutating}
-              onClick={() => void onAction("INICIAR")}
-              variant="primary"
-              size="sm"
-              className="rounded-lg text-sm font-bold"
-            >
-              Atender
-            </Button>
-            <Button
-              type="button"
-              disabled={isMutating}
-              onClick={() => void onAction("NO_ASISTIO")}
-              variant="outline"
-              size="sm"
-              className="rounded-lg text-sm font-bold"
-            >
-              No asistió
-            </Button>
-          </>
-        ) : (
+      {isCalled ? (
+        <div className="mt-5 flex flex-wrap gap-3">
           <Button
             type="button"
             disabled={isMutating}
-            onClick={() => void onAction("FINALIZAR")}
+            onClick={() => void onAction("RELLAMAR")}
+            variant="outline"
+            size="sm"
+            className="rounded-lg text-sm font-bold"
+          >
+            Rellamar
+          </Button>
+          <Button
+            type="button"
+            disabled={isMutating}
+            onClick={() => void onAction("INICIAR")}
+            variant="primary"
+            size="sm"
+            className="rounded-lg text-sm font-bold"
+          >
+            Atender
+          </Button>
+          <Button
+            type="button"
+            disabled={isMutating}
+            onClick={() => void onAction("NO_ASISTIO")}
+            variant="outline"
+            size="sm"
+            className="rounded-lg text-sm font-bold"
+          >
+            No asistió
+          </Button>
+        </div>
+      ) : (
+        <div className="mt-5 space-y-3">
+          <div>
+            <label
+              htmlFor="attention-notes"
+              className="mb-2 block text-sm font-semibold text-slate-700 dark:text-gray-200"
+            >
+              Nota u observación de la atención
+            </label>
+            <Textarea
+              id="attention-notes"
+              value={attentionNotes}
+              onChange={(event) => setAttentionNotes(event.target.value)}
+              disabled={isMutating || turn.status !== "EN_ATENCION"}
+              maxLength={500}
+              showCharCount
+              minRows={3}
+              placeholder="Agrega una nota u observación de la atención (opcional)"
+              size="full"
+              className="rounded-lg border-slate-300 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            />
+          </div>
+          <Button
+            type="button"
+            disabled={isMutating}
+            onClick={() =>
+              void onAction("FINALIZAR", attentionNotes.trim() || undefined)
+            }
             variant="primary"
             size="sm"
             className="rounded-lg text-sm font-bold"
           >
             Finalizar atención
           </Button>
-        )}
-      </div>
+        </div>
+      )}
       <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 dark:border-gray-700 2xl:grid-cols-2">
         {!isCalled && (
           <div>
