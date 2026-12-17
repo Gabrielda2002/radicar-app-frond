@@ -1,6 +1,6 @@
 import Button from "@/components/common/Ui/Button";
 import { useFetchStatistics } from "../Hooks/useFetchStatistics";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import FormModal from "@/components/common/Ui/FormModal";
 import * as Yup from "yup";
 import { useFormik } from "formik";
@@ -10,6 +10,7 @@ import Select from "@/components/common/Ui/Select";
 import { AnimatePresence } from "framer-motion";
 import { toast } from "react-toastify";
 import { useAuth } from "@/context/authContext";
+import { Filter } from "lucide-react";
 
 interface IStatisticsFilterValues {
   element: string;
@@ -43,10 +44,12 @@ const INITIAL_FILTER_LABELS: IStatisticsFilterLabels = {
 
 interface ModalFilterStatisticsProps {
   onFiltersApplied?: (filters: IStatisticsFilterValues) => void;
+  header?: ReactNode;
 }
 
 const ModalFilterStatistics = ({
   onFiltersApplied,
+  header,
 }: ModalFilterStatisticsProps) => {
   const { error, fetchStatistics, loading } = useFetchStatistics();
 
@@ -115,70 +118,94 @@ const ModalFilterStatistics = ({
       appliedLabels.responsable
   );
 
+  const appliedFilterItems = [
+    { label: "Elemento", value: appliedLabels.element || "No seleccionado" },
+    { label: "Programa", value: appliedLabels.program || "No seleccionado" },
+    { label: "Profesional", value: appliedValues.professional || "No seleccionado" },
+    { label: "Año", value: appliedValues.year || "No seleccionado" },
+    { label: "Mes", value: appliedValues.month || "No seleccionado" },
+    {
+      label: "Responsable",
+      value: appliedLabels.responsable || "No seleccionado",
+    },
+  ];
   return (
-    <>
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        {header}
+        <Button
+          onClick={handleOpen}
+          variant="outline"
+          size="sm"
+          icon={<Filter className="w-4 h-4" />}
+          className="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 px-3.5 py-2 shrink-0"
+        >
+          Filtros
+        </Button>
+      </div>
+
       {hasAppliedFilters && (
-        <div className="mb-4 p-3 bg-gray-100 dark:bg-gray-700 border border-gray-400 rounded">
-          <h4 className="font-semibold text-lg mb-2 text-gray-900 dark:text-gray-100">
+        <div>
+          <h4 className="mb-3 text-base font-semibold text-gray-800 dark:text-gray-200">
             Filtros seleccionados:
           </h4>
-          <ul className="text-sm">
-            <li>
-              <span className="font-bold text-gray-700 dark:text-gray-100">
-                Elemento:
-              </span>
-              <span className="text-gray-600 dark:text-gray-400 pl-2">
-                {appliedLabels.element || "No seleccionado"}
-              </span>
-            </li>
-            <li>
-              <span className="font-bold text-gray-700 dark:text-gray-100">
-                Programa:
-              </span>
-              <span className="text-gray-600 dark:text-gray-400 pl-2">
-                {appliedLabels.program || "No seleccionado"}
-              </span>
-            </li>
-            <li>
-              <span className="font-bold text-gray-700 dark:text-gray-100">
-                Profesional:
-              </span>
-              <span className="text-gray-600 dark:text-gray-400 pl-2">
-                {appliedValues.professional || "No seleccionado"}
-              </span>
-            </li>
-            <li>
-              <span className="font-bold text-gray-700 dark:text-gray-100">
-                Año:
-              </span>
-              <span className="text-gray-600 dark:text-gray-400 pl-2">
-                {appliedValues.year || "No seleccionado"}
-              </span>
-            </li>
-            <li>
-              <span className="font-bold text-gray-700 dark:text-gray-100">
-                Mes:
-              </span>
-              <span className="text-gray-600 dark:text-gray-400 pl-2">
-                {appliedValues.month || "No seleccionado"}
-              </span>
-            </li>
-            {appliedLabels.responsable && (
-              <li>
-                <span className="font-bold text-gray-700 dark:text-gray-100">
-                  Responsable:
-                </span>
-                <span className="text-gray-600 dark:text-gray-400 pl-2">
-                  {appliedLabels.responsable}
-                </span>
-              </li>
-            )}
-          </ul>
+          <div className="w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-800">
+            <dl className="divide-y divide-gray-200 dark:divide-gray-700 lg:hidden">
+              {appliedFilterItems.map(({ label, value }) => (
+                <div
+                  key={label}
+                  className="grid grid-cols-[minmax(7rem,0.8fr)_minmax(0,1.2fr)] gap-3 px-4 py-3.5"
+                >
+                  <dt className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+                    {label}
+                  </dt>
+                  <dd className="break-words text-sm text-gray-900 dark:text-gray-100">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <table className="hidden w-full table-fixed border-collapse text-left lg:table">
+              <colgroup>
+                {appliedFilterItems.map(({ label }, index) => (
+                  <col
+                    key={label}
+                    style={{
+                      width: ["18%", "21%", "15%", "7%", "7%", "32%"][index],
+                    }}
+                  />
+                ))}
+              </colgroup>
+              <thead className="border-b border-gray-200 bg-gray-100 dark:border-gray-700 dark:bg-gray-700/60">
+                <tr className="divide-x divide-gray-200 dark:divide-gray-700">
+                  {appliedFilterItems.map(({ label }) => (
+                    <th
+                      key={label}
+                      scope="col"
+                      className="whitespace-nowrap px-2 py-3 text-sm font-semibold text-gray-900 dark:text-gray-100 xl:px-3 xl:text-base 2xl:px-4 2xl:py-3.5 2xl:text-lg"
+                    >
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="divide-x divide-gray-200 border-y border-gray-200 font-normal text-gray-900 hover:bg-transparent dark:divide-gray-700 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-transparent">
+                  {appliedFilterItems.map(({ label, value }) => (
+                    <td
+                      key={label}
+                      className="break-words px-2 py-3 text-sm font-normal text-gray-900 xl:px-3 xl:text-base 2xl:px-4 2xl:py-5 2xl:text-lg"
+                    >
+                      {value}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
-      <Button onClick={handleOpen} variant="secondary">
-        Filtros
-      </Button>
 
       <FormModal
         isOpen={isOpen}
@@ -302,7 +329,7 @@ const ModalFilterStatistics = ({
           )}
         </AnimatePresence>
       </FormModal>
-    </>
+    </div>
   );
 };
 

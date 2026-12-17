@@ -25,20 +25,20 @@ const StatisticsDemandInduced = () => {
   const hasValidData = statistics;
   return (
     <div className="p-6 space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-            Cuadro de Control de Demandas Inducidas
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400 mt-1">
-            Estadísticas y análisis de demandas inducidas por programa y
-            profesional
-          </p>
-        </div>
-        <div className="flex items-center space-x-2">
-          <ModalFilterStatistics onFiltersApplied={handleFiltersApplied} />
-        </div>
-      </div>
+      <ModalFilterStatistics
+        onFiltersApplied={handleFiltersApplied}
+        header={
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+              Cuadro de Control de Demandas Inducidas
+            </h2>
+            <p className="text-gray-600 dark:text-gray-400 mt-1">
+              Estadísticas y análisis de demandas inducidas por programa y
+              profesional
+            </p>
+          </div>
+        }
+      />
 
       <AnimatePresence mode="wait">
         {loading ? (
@@ -144,7 +144,7 @@ const StatisticsDemandInduced = () => {
                 Selecciona Filtros para Ver Estadísticas
               </h3>
               <p className="text-gray-600 dark:text-gray-400 mb-4">
-                Haz clic en "Aplicar Filtros" para comenzar a visualizar las
+                Haz clic en "Filtros" para comenzar a visualizar las
                 estadísticas de demandas inducidas.
               </p>
               <div className="text-sm text-gray-500 dark:text-gray-500">
