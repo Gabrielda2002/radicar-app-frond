@@ -60,7 +60,7 @@ const InputAutocompletado: React.FC<InputAutocompletadoProps> = ({
       // Validar que la ruta no contenga parámetros indefinidos o vacíos
       const hasEmptyParams = apiRoute.includes('undefined') || apiRoute.endsWith('/');
       
-      if (inputValue.trim() !== "" && !hasEmptyParams && !disabled) {
+      if (inputValue.trim() !== "" && !selectedId && !hasEmptyParams && !disabled) {
         fetchInputAtcp(inputValue, apiRoute);
         setShowSuggestions(true);
         setSelectedIndex(-1);
@@ -71,7 +71,7 @@ const InputAutocompletado: React.FC<InputAutocompletadoProps> = ({
     }, 500);
 
     return () => clearTimeout(debounceTimer);
-  }, [inputValue, apiRoute, disabled]);
+  }, [inputValue, selectedId, apiRoute, disabled]);
 
   useEffect(() => {
     if (selectedIndex >= 0 && showSuggestions) {
@@ -124,6 +124,7 @@ const InputAutocompletado: React.FC<InputAutocompletadoProps> = ({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!showSuggestions || !data || data.length === 0) {
       if (e.ctrlKey && e.code === "Space") {
+        setSelectedId("");
         setInputValue("@");
         onInputChanged("@");
         setShowSuggestions(true);

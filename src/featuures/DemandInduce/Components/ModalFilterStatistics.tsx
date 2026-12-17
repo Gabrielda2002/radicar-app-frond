@@ -11,8 +11,38 @@ import { AnimatePresence } from "framer-motion";
 import { toast } from "react-toastify";
 import { useAuth } from "@/context/authContext";
 
+interface IStatisticsFilterValues {
+  element: string;
+  program: string;
+  professional: string;
+  year: number;
+  month: number;
+  responsable: string;
+}
+
+interface IStatisticsFilterLabels {
+  element: string;
+  program: string;
+  responsable: string;
+}
+
+const INITIAL_FILTER_VALUES: IStatisticsFilterValues = {
+  element: "",
+  program: "",
+  professional: "",
+  year: 0,
+  month: 0,
+  responsable: "",
+};
+
+const INITIAL_FILTER_LABELS: IStatisticsFilterLabels = {
+  element: "",
+  program: "",
+  responsable: "",
+};
+
 interface ModalFilterStatisticsProps {
-  onFiltersApplied?: (filters: any) => void;
+  onFiltersApplied?: (filters: IStatisticsFilterValues) => void;
 }
 
 const ModalFilterStatistics = ({
@@ -22,14 +52,15 @@ const ModalFilterStatistics = ({
 
   const { rol } = useAuth();
 
-  const [selectedFilters, setSelectedFilters] = useState({
-    element: "",
-    program: "",
-    professional: "",
-    year: "",
-    month: "",
-    responsable: "",
-  });
+  const [appliedValues, setAppliedValues] = useState<IStatisticsFilterValues>(
+    INITIAL_FILTER_VALUES
+  );
+  const [appliedLabels, setAppliedLabels] = useState<IStatisticsFilterLabels>(
+    INITIAL_FILTER_LABELS
+  );
+  const [draftLabels, setDraftLabels] = useState<IStatisticsFilterLabels>(
+    INITIAL_FILTER_LABELS
+  );
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
 
@@ -47,20 +78,14 @@ const ModalFilterStatistics = ({
     responsable: Yup.string().notRequired(),
   });
 
-  const formik = useFormik({
-    initialValues: {
-      element: "",
-      program: "",
-      professional: "",
-      year: 0,
-      month: 0,
-      responsable: "",
-    },
+  const formik = useFormik<IStatisticsFilterValues>({
+    initialValues: INITIAL_FILTER_VALUES,
     validationSchema: validationSchema,
     onSubmit: async (values) => {
       const response = await fetchStatistics(values);
       if (response?.status === 200 || response?.status === 201) {
-        formik.resetForm();
+        setAppliedValues(values);
+        setAppliedLabels(draftLabels);
         setIsOpen(false);
         toast.success("Filtros aplicados correctamente");
         onFiltersApplied?.(values);
@@ -68,9 +93,31 @@ const ModalFilterStatistics = ({
     },
   });
 
+  const handleOpen = () => {
+    formik.setValues(appliedValues);
+    setDraftLabels(appliedLabels);
+    setIsOpen(true);
+  };
+
+  const handleClose = () => {
+    formik.setValues(appliedValues);
+    formik.setTouched({});
+    setDraftLabels(appliedLabels);
+    setIsOpen(false);
+  };
+
+  const hasAppliedFilters = Boolean(
+    appliedLabels.element ||
+      appliedLabels.program ||
+      appliedValues.professional ||
+      appliedValues.year ||
+      appliedValues.month ||
+      appliedLabels.responsable
+  );
+
   return (
     <>
-      {Object.values(selectedFilters).some((v) => v) && (
+      {hasAppliedFilters && (
         <div className="mb-4 p-3 bg-gray-100 dark:bg-gray-700 border border-gray-400 rounded">
           <h4 className="font-semibold text-lg mb-2 text-gray-900 dark:text-gray-100">
             Filtros seleccionados:
@@ -81,7 +128,7 @@ const ModalFilterStatistics = ({
                 Elemento:
               </span>
               <span className="text-gray-600 dark:text-gray-400 pl-2">
-                {selectedFilters.element || "No seleccionado"}
+                {appliedLabels.element || "No seleccionado"}
               </span>
             </li>
             <li>
@@ -89,7 +136,7 @@ const ModalFilterStatistics = ({
                 Programa:
               </span>
               <span className="text-gray-600 dark:text-gray-400 pl-2">
-                {selectedFilters.program || "No seleccionado"}
+                {appliedLabels.program || "No seleccionado"}
               </span>
             </li>
             <li>
@@ -97,7 +144,7 @@ const ModalFilterStatistics = ({
                 Profesional:
               </span>
               <span className="text-gray-600 dark:text-gray-400 pl-2">
-                {selectedFilters.professional || "No seleccionado"}
+                {appliedValues.professional || "No seleccionado"}
               </span>
             </li>
             <li>
@@ -105,7 +152,7 @@ const ModalFilterStatistics = ({
                 Año:
               </span>
               <span className="text-gray-600 dark:text-gray-400 pl-2">
-                {selectedFilters.year || "No seleccionado"}
+                {appliedValues.year || "No seleccionado"}
               </span>
             </li>
             <li>
@@ -113,19 +160,29 @@ const ModalFilterStatistics = ({
                 Mes:
               </span>
               <span className="text-gray-600 dark:text-gray-400 pl-2">
-                {selectedFilters.month || "No seleccionado"}
+                {appliedValues.month || "No seleccionado"}
               </span>
             </li>
+            {appliedLabels.responsable && (
+              <li>
+                <span className="font-bold text-gray-700 dark:text-gray-100">
+                  Responsable:
+                </span>
+                <span className="text-gray-600 dark:text-gray-400 pl-2">
+                  {appliedLabels.responsable}
+                </span>
+              </li>
+            )}
           </ul>
         </div>
       )}
-      <Button onClick={() => setIsOpen(true)} variant="secondary">
-        Aplicar Filtros
+      <Button onClick={handleOpen} variant="secondary">
+        Filtros
       </Button>
 
       <FormModal
         isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
+        onClose={handleClose}
         title="Filtrar Estadísticas de Demandas Inducidas"
         onSubmit={formik.handleSubmit}
         isSubmitting={loading}
@@ -138,9 +195,11 @@ const ModalFilterStatistics = ({
             apiRoute="elementos/demanda-inducida/buscar"
             label="Elemento de demanda inducida"
             onInputChanged={(id, name) => {
-              setSelectedFilters((prev) => ({ ...prev, element: name ?? "" }));
+              setDraftLabels((prev) => ({ ...prev, element: name ?? "" }));
               formik.setFieldValue("element", id);
             }}
+            initialId={formik.values.element}
+            initialName={draftLabels.element}
             error={
               formik.touched.element && formik.errors.element
                 ? formik.errors.element
@@ -153,9 +212,11 @@ const ModalFilterStatistics = ({
           <InputAutocompletado
             apiRoute="programas/buscar"
             onInputChanged={(id, name) => {
-              setSelectedFilters((prev) => ({ ...prev, program: name ?? "" }));
+              setDraftLabels((prev) => ({ ...prev, program: name ?? "" }));
               formik.setFieldValue("program", id);
             }}
+            initialId={formik.values.program}
+            initialName={draftLabels.program}
             label="Programa"
             touched={formik.touched.program}
             error={formik.errors.program}
@@ -179,13 +240,7 @@ const ModalFilterStatistics = ({
             label="Profesional"
             id="professiona"
             value={formik.values.professional}
-            onChange={(e) => {
-              formik.handleChange(e);
-              setSelectedFilters((prev) => ({
-                ...prev,
-                professional: e.target.value,
-              }));
-            }}
+            onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             name="professional"
             touched={formik.touched.professional}
@@ -198,10 +253,7 @@ const ModalFilterStatistics = ({
             label="Año"
             id="year"
             value={formik.values.year}
-            onChange={(e) => {
-              formik.handleChange(e);
-              setSelectedFilters((prev) => ({ ...prev, year: e.target.value }));
-            }}
+            onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             name="year"
             touched={formik.touched.year}
@@ -213,13 +265,7 @@ const ModalFilterStatistics = ({
             label="Mes"
             id="month"
             value={formik.values.month}
-            onChange={(e) => {
-              formik.handleChange(e);
-              setSelectedFilters((prev) => ({
-                ...prev,
-                month: e.target.value,
-              }));
-            }}
+            onChange={formik.handleChange}
             onBlur={formik.handleBlur}
             name="month"
             touched={formik.touched.month}
@@ -229,9 +275,12 @@ const ModalFilterStatistics = ({
           {[1, 21, 20].includes(Number(rol)) && (
             <InputAutocompletado
               label="Responsable"
-              onInputChanged={(value) =>
-                formik.setFieldValue("responsable", value)
-              }
+              onInputChanged={(id, name) => {
+                setDraftLabels((prev) => ({ ...prev, responsable: name ?? "" }));
+                formik.setFieldValue("responsable", id);
+              }}
+              initialId={formik.values.responsable}
+              initialName={draftLabels.responsable}
               apiRoute="search-user-by-name"
               error={
                 formik.touched.responsable && formik.errors.responsable
