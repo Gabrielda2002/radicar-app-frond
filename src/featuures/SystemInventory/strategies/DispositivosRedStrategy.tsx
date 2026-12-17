@@ -27,8 +27,8 @@ export class DispositivosRedStrategy implements ItemStrategy<IItemsNetworking> {
     ];
   }
 
-  getIcon(): ReactNode {
-    return <CpuChipIcon className="w-8 h-8 mr-2 dark:text-white" />;
+  getIcon(className = "w-8 h-8 mr-2 dark:text-white"): ReactNode {
+    return <CpuChipIcon className={className} />;
   }
 
   renderDetailsButton(item: IItemsNetworking, tipoItem: IItemType): ReactNode {

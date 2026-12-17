@@ -9,6 +9,7 @@ interface SupportMenuProps {
   theme: "light" | "dark";
   buttonClassName?: string;
   itemsClassName?: string;
+  onOpen?: () => void;
 }
 
 export const SupportMenu: React.FC<SupportMenuProps> = ({
@@ -16,6 +17,7 @@ export const SupportMenu: React.FC<SupportMenuProps> = ({
   theme,
   buttonClassName,
   itemsClassName,
+  onOpen,
 }) => {
   const isDark = theme === "dark";
 
@@ -34,15 +36,17 @@ export const SupportMenu: React.FC<SupportMenuProps> = ({
       <MenuButton
         as={Button}
         variant="secondary"
-        className={buttonClassName}
-        icon={<BookOpen className="h-4 w-4" />}
+        size="xs"
+        className={`h-9 lg:h-12 text-xs lg:text-sm ${buttonClassName ?? ""}`}
+        icon={<BookOpen className="w-5 h-5 lg:w-6 lg:h-7" />}
+        onClick={onOpen}
       >
         Soportes
       </MenuButton>
 
       <Menu.Items
-        className={`${isDark ? "bg-gray-800 border-gray-700" : "bg-white border-[#e2f1f1]"} rounded-xl border shadow-lg ring-1 ring-black ring-opacity-5 ${itemsClassName ?? ""
-          }`}
+        modal={false}
+        className={`${isDark ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"} rounded-2xl border shadow-lg ${itemsClassName ?? ""}`}
       >
         <div className="w-full py-2 mt-1">
           {links.map((link) => (

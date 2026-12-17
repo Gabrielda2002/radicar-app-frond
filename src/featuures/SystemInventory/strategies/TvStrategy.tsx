@@ -29,8 +29,8 @@ export class TelevisoresStrategy implements ItemStrategy<IItemsTv> {
     ];
   }
 
-  getIcon(): ReactNode {
-    return <Tv className="w-8 h-8 mr-2 dark:text-white" />;
+  getIcon(className = "w-8 h-8 mr-2 dark:text-white"): ReactNode {
+    return <Tv className={className} />;
   }
 
   renderDetailsButton(

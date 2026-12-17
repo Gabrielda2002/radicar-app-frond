@@ -1,7 +1,7 @@
 //*Fuctions and Hooks
 import ItemsList from "../Components/ItemsList";
 import SedesList from "../Components/sedesList";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import DeviceCard from "@/components/common/DevicesCard/DevicesCard";
 import ModalSection from "@/components/common/HeaderPage/HeaderPage";
 import DepartamentosList from "../Components/DepartamentosList";
@@ -15,15 +15,15 @@ import TELECO from "@/assets/InvetorySystem/Images/TELECOMUNICACIONES.webp";
 import {
   ComputerDesktopIcon,
   SignalIcon,
-  ArrowUturnLeftIcon,
-  MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
 import LoadingSpinner from "@/components/common/LoadingSpinner/LoadingSpinner";
 import StatiticsScreemItems from "../Components/StatiticsScreenItems";
-import { GlobalSearchResult } from "../Hooks/useGlobalSearch";
-import GlobalSearch from "../Components/GlobalSearch";
+import { GlobalSearchResult, useGlobalSearch } from "../Hooks/useGlobalSearch";
+import InventoryGlobalSearchResults from "../Components/InventoryGlobalSearchResults";
 import useFetchItems from "../Hooks/UseFetchItems";
-import { IItemType } from "../strategies/ItemStrategy";
+import { IItemType, ItemStrategyFactory } from "../strategies/ItemStrategy";
+import BreadCrumb from "@/featuures/SystemGC/Components/BreadCrumb";
+import GlobalSearchTrigger from "../Components/GlobalSearchTrigger";
 import { useFetchItemsInvNum } from "../Hooks/useFetchItemsInvNum";
 import DuplicateInventoryList from "../Components/DuplicateInventoryList";
 
@@ -49,8 +49,34 @@ const SistemaInventario: React.FC = () => {
   const [screen, setScreen] = useState<
     "departamentos" | "sedes" | "tipoItem" | "items"
   >("departamentos");
-  const [isGlobalSearchOpen, setIsGlobalSearchOpen] = useState(false);
+  const [globalSearchTerm, setGlobalSearchTerm] = useState("");
+  const [searchRetry, setSearchRetry] = useState(0);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [targetItemId, setTargetItemId] = useState<string | number | null>(null);
+
+  const {
+    searchResults,
+    isSearching,
+    searchError,
+    performGlobalSearch,
+    clearResults,
+  } = useGlobalSearch();
+
+  const normalizedSearchTerm = globalSearchTerm.trim();
+  const isGlobalSearchActive = normalizedSearchTerm.length >= 2;
+
+  useEffect(() => {
+    if (!isGlobalSearchActive) {
+      clearResults();
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      performGlobalSearch(normalizedSearchTerm);
+    }, 300);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [normalizedSearchTerm, isGlobalSearchActive, performGlobalSearch, clearResults, searchRetry]);
 
   const handleNavigateToItem = useCallback((result: GlobalSearchResult) => {
     setSedeSelect(result.sedeId);
@@ -58,7 +84,9 @@ const SistemaInventario: React.FC = () => {
     setTargetItemId(result.item.id);
     setTipoItem(result.tipoItem);
     setScreen("items");
-  }, []);
+    setGlobalSearchTerm("");
+    clearResults();
+  }, [clearResults]);
 
   const clearTargetItemId = useCallback(() => {
     setTargetItemId(null);
@@ -68,11 +96,12 @@ const SistemaInventario: React.FC = () => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key === "k") {
         event.preventDefault();
-        setIsGlobalSearchOpen(true);
+        searchInputRef.current?.focus();
       }
 
-      if (event.key === "Escape") {
-        setIsGlobalSearchOpen(false);
+      if (event.key === "Escape" && globalSearchTerm) {
+        setGlobalSearchTerm("");
+        clearResults();
       }
     };
 
@@ -80,7 +109,7 @@ const SistemaInventario: React.FC = () => {
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [globalSearchTerm, clearResults]);
 
   const { sedes, getHeadquartersByDepartment, clearSedes } =
     useStoreHeadquarters();
@@ -105,19 +134,44 @@ const SistemaInventario: React.FC = () => {
     refetchInvNum();
   }, [refetch, refetchInvNum]);
 
-  // funcion ir al componente anterior
-  const handleBack = () => {
-    if (screen === "items") {
-      setScreen("tipoItem");
-      setTipoItem(null);
-    } else if (screen === "tipoItem") {
-      setScreen("sedes");
-      setSedeSelect(null);
-    } else if (screen === "sedes") {
+  const breadcrumbPath = useMemo(() => {
+    const path = [{ id: "departamentos", name: "Inicio" }];
+
+    if (screen === "departamentos") return path;
+
+    const deptName =
+      departments?.find((d) => d.id === departmentSelect)?.name || "Departamento";
+    path.push({ id: "sedes", name: deptName });
+
+    if (screen === "sedes") return path;
+
+    const sedeName =
+      sedes?.find((s) => s.id === sedeSelect)?.name || "Sede";
+    path.push({ id: "tipoItem", name: sedeName });
+
+    if (screen === "tipoItem" || !tipoItem) return path;
+
+    const categoryLabel = ItemStrategyFactory.getMetadata(tipoItem).label;
+    path.push({ id: "items", name: categoryLabel });
+
+    return path;
+  }, [screen, departments, departmentSelect, sedes, sedeSelect, tipoItem]);
+
+  const handleBreadcrumbNavigate = useCallback((stepId: string) => {
+    if (stepId === "departamentos") {
       setScreen("departamentos");
       setDepartmentSelect(null);
+      setSedeSelect(null);
+      setTipoItem(null);
+    } else if (stepId === "sedes") {
+      setScreen("sedes");
+      setSedeSelect(null);
+      setTipoItem(null);
+    } else if (stepId === "tipoItem") {
+      setScreen("tipoItem");
+      setTipoItem(null);
     }
-  };
+  }, []);
   //*Logica para implementar el sistema de Loading
   const [isLoading, setisLoading] = useState(true);
   const [showContent, setShowContent] = useState(false);
@@ -133,7 +187,7 @@ const SistemaInventario: React.FC = () => {
         <LoadingSpinner duration={200} onFinish={handleFinishLoading} />
       ) : (
         <div className={` ${showContent ? "opacity-100" : "opacity-0"}`}>
-          <div>
+          <div className="border-b border-gray-300 bg-slate-200 pb-3 dark:border-gray-700 dark:bg-gray-900 md:-mx-4 md:-mt-4 md:px-4 md:pt-4">
             <ModalSection
               title="Módulo Inventario"
               breadcrumb={[
@@ -141,37 +195,43 @@ const SistemaInventario: React.FC = () => {
                 { label: "/ Sistema De Inventario", path: "" },
               ]}
             />
+          </div>
 
-            <div className="mb-11 ml-0 w-full min-w-0 rounded-md bg-white p-3 shadow-lg shadow-indigo-500/40 dark:bg-gray-800 sm:p-5">
-              {/* si scree en diferente a departamentos se muestra la flecha */}
-              <div>
-                {screen !== "departamentos" && (
-                  <button
-                    title="Atras"
-                    onClick={handleBack}
-                    className="flex items-center p-2 mb-4 text-gray-600 duration-300 bg-gray-200 border-2 rounded-md btn btn-secondary hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:border-gray-700"
-                  >
-                    <ArrowUturnLeftIcon className="w-6 h-6 mr-2" />
-                    <span className="flex items-center pt-1">ATRAS</span>
-                  </button>
-                )}
-              </div>
+          <section className="container-tabla bg-gray-50 px-4 py-5 dark:bg-gray-900 sm:px-6 md:-mx-4 md:px-8">
+            <div className="mb-11 ml-0 w-full min-w-0">
+              {screen !== "departamentos" && (
+                <div className="mb-3 rounded-lg border border-gray-200 bg-gray-200 px-4 py-2 dark:border-gray-700 dark:bg-gray-700">
+                  <BreadCrumb
+                    path={breadcrumbPath}
+                    onNavigate={handleBreadcrumbNavigate}
+                  />
+                </div>
+              )}
 
-              <button
-                onClick={() => setIsGlobalSearchOpen(true)}
-                className="flex items-center p-2 mb-4 text-gray-600 duration-300 bg-gray-200 border-2 rounded-md btn btn-secondary hover:bg-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:border-gray-700"
-                title="Buscar en todo el inventario"
-              >
-                <MagnifyingGlassIcon className="w-6 h-6 mr-2" />
-                <span>Busqueda global</span>
-                <kbd className="ml-2 text-xs font-semibold text-gray-500 dark:text-gray-400">
-                  Ctrl+K
-                </kbd>
-              </button>
+              {screen !== "items" && (
+                <div className="mb-4 flex justify-end">
+                  <GlobalSearchTrigger
+                    value={globalSearchTerm}
+                    onChange={setGlobalSearchTerm}
+                    inputRef={searchInputRef}
+                  />
+                </div>
+              )}
 
-              <div>
-                <div>
-                  {screen === "departamentos" && (
+              {isGlobalSearchActive && screen !== "items" ? (
+                <InventoryGlobalSearchResults
+                  query={normalizedSearchTerm}
+                  results={searchResults}
+                  isSearching={isSearching}
+                  error={searchError}
+                  onSelectResult={handleNavigateToItem}
+                  onRetry={() => setSearchRetry((prev) => prev + 1)}
+                />
+              ) : (
+                <>
+                  <div>
+                    <div>
+                      {screen === "departamentos" && (
                     <>
                       <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
                         {loadingDepartment ? (
@@ -288,16 +348,27 @@ const SistemaInventario: React.FC = () => {
                     onItemsUpdate={handleItemsUpdate}
                     targetItemId={targetItemId}
                     onTargetItemProcessed={clearTargetItemId}
+                    globalSearchTerm={globalSearchTerm}
+                    onGlobalSearchChange={setGlobalSearchTerm}
+                    globalSearchInputRef={searchInputRef}
+                    isGlobalSearchActive={isGlobalSearchActive}
+                    globalSearchResultsNode={
+                      <InventoryGlobalSearchResults
+                        query={normalizedSearchTerm}
+                        results={searchResults}
+                        isSearching={isSearching}
+                        error={searchError}
+                        onSelectResult={handleNavigateToItem}
+                        onRetry={() => setSearchRetry((prev) => prev + 1)}
+                      />
+                    }
                   />
                 )}
-                <GlobalSearch
-                  isOpen={isGlobalSearchOpen}
-                  onClose={() => setIsGlobalSearchOpen(false)}
-                  onNavigateToItem={handleNavigateToItem}
-                />
               </div>
+                </>
+              )}
             </div>
-          </div>
+          </section>
         </div>
       )}
     </>

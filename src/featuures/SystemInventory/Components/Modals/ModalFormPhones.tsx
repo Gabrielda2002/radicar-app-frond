@@ -221,7 +221,7 @@ const ModalFormPhones: React.FC<ModalFormPhoneProps> = ({
   return (
     <>
       <div>
-        <Button variant="secondary" onClick={() => setIsOpen(true)}>
+        <Button variant={items ? "secondary" : "primary"} data-label={items ? "Actualizar Item" : undefined} onClick={() => setIsOpen(true)}>
           {items ? (
             <PencilSquareIcon
               className="w-7 h-7"

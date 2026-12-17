@@ -67,7 +67,7 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
 
       <div
         className={`transition-all duration-300 ease-in-out ${
-          isExpanded ? "max-h-[5000px] opacity-100" : "max-h-0 overflow-hidden opacity-0"
+          isExpanded ? "max-h-1250 opacity-100" : "max-h-0 overflow-hidden opacity-0"
         }`}
       >
         <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
@@ -78,7 +78,7 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
               <div
                 key={folder.id}
                 onClick={() => navigateToFolder(folder.id.toString(), folder.name)}
-                className="group relative flex min-h-28 cursor-pointer flex-col overflow-visible rounded-xl border-gray-200 bg-white p-3 text-left shadow-md transition-all duration-200 hover:z-30 hover:border-teal-300 hover:shadow-xl dark:border-gray-700 dark:bg-gray-800 dark:shadow-gray-700 dark:hover:border-teal-400 dark:hover:bg-gray-800 dark:hover:shadow-black/50"
+                className="group relative flex min-h-28 cursor-pointer flex-col overflow-visible rounded-xl border-gray-200 bg-white p-3 text-left shadow-md transition-all duration-200 hover:z-30 hover:border-teal-300 hover:shadow-xl dark:border-gray-700 dark:bg-gray-800 dark:shadow-gray-900 dark:hover:border-teal-400 dark:hover:bg-gray-800 dark:hover:shadow-gray-700"
               >
                 <span className="mb-2 flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100 text-gray-700 dark:bg-gray-900 dark:text-gray-300">
                   {CustomIcon ? <CustomIcon className="h-6 w-6" /> : <FolderIcon className="h-6 w-6" />}
@@ -103,8 +103,8 @@ const DepartmentSection: React.FC<DepartmentSectionProps> = ({
                     </div>
                   )}
 
-                <p className="relative z-10 max-w-[calc(100%-3.5rem)] break-words text-sm font-medium leading-snug text-gray-900 dark:text-gray-300">{folder.name}</p>
-                <p className={`relative z-10 mt-1 max-w-[calc(100%-3.5rem)] break-words text-xs font-normal ${fileCounts[folder.id.toString()] ? "text-color dark:text-color" : "text-gray-500 dark:text-gray-200"}`}>
+                <p className="relative z-10 max-w-[calc(100%-3.5rem)] wrap-break-word text-sm font-medium leading-snug text-gray-900 dark:text-gray-300">{folder.name}</p>
+                <p className={`relative z-10 mt-1 max-w-[calc(100%-3.5rem)] wrap-break-word text-xs font-normal ${fileCounts[folder.id.toString()] ? "text-color dark:text-color" : "text-gray-500 dark:text-gray-200"}`}>
                   {fileCounts[folder.id.toString()] ?? 0} {fileCounts[folder.id.toString()] === 1 ? "archivo" : "archivos"}
                 </p>
               </div>

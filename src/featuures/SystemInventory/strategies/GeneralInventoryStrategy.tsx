@@ -28,8 +28,8 @@ export class GeneralInventoryStrategy implements ItemStrategy<IItemsGeneral> {
     ];
   }
 
-  getIcon() {
-    return <Building className="w-8 h-8 mr-2 dark:text-white" />;
+  getIcon(className = "w-8 h-8 mr-2 dark:text-white") {
+    return <Building className={className} />;
   }
 
   renderDetailsButton(item: IItemsGeneral, tipoItem: IItemType): ReactNode {

@@ -6,6 +6,7 @@ import { IItems } from "@/models/IItems";
 import React, { useEffect, useState } from "react";
 import InputAutocompletado from "@/components/common/InputAutoCompletado/InputAutoCompletado";
 import Input from "@/components/common/Ui/Input";
+import Button from "@/components/common/Ui/Button";
 
 //*Icons
 import {
@@ -196,8 +197,9 @@ const ModalItemsForm: React.FC<ModalItemsFormProps> = ({
   return (
     <>
       <div className="relative group">
-        <button
-          className="p-2 duration-200 border-2 rounded-md hover:bg-gray-200 focus:outline-none dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:border-gray-700"
+        <Button
+          variant={idItem ? "secondary" : "primary"}
+          data-label={idItem ? "Actualizar Item" : undefined}
           onClick={() => setStadopen(true)}
         >
           {idItem ? (
@@ -211,7 +213,7 @@ const ModalItemsForm: React.FC<ModalItemsFormProps> = ({
               <PlusCircleIcon className="w-5 h-5 ml-2" />
             </div>
           )}
-        </button>
+        </Button>
         {/* Tooltip */}
         {idItem && (
           <div className="absolute z-10 px-2 py-1 text-sm text-white transition-opacity duration-200 transform translate-y-1 bg-gray-800 rounded-md opacity-0 pointer-events-none -translate-x-14 w-28 left-1/2 group-hover:opacity-100 dark:bg-gray-900">

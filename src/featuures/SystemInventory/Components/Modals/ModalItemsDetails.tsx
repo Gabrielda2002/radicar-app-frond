@@ -21,16 +21,29 @@ interface ModalItemsDetailsProps {
   item: AnyItem | null;
   tipoItem: IItemType;
   refreshItems?: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 const ModalItemsDetails: React.FC<ModalItemsDetailsProps> = ({
   item,
   tipoItem,
   refreshItems,
+  isOpen: controlledIsOpen,
+  onClose,
 }) => {
   const [activeTab, setActiveTab] = useState("general");
 
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const isControlled = controlledIsOpen !== undefined;
+  const [internalIsOpen, setInternalIsOpen] = useState<boolean>(false);
+  const isOpen = isControlled ? controlledIsOpen : internalIsOpen;
+  const setIsOpen = (value: boolean) => {
+    if (isControlled) {
+      if (!value) onClose?.();
+    } else {
+      setInternalIsOpen(value);
+    }
+  };
 
   const { updatePeripheral, deletePeripheral, isLoading, error } = useStorePeripheral();
 
@@ -937,12 +950,14 @@ const ModalItemsDetails: React.FC<ModalItemsDetailsProps> = ({
 
   return (
     <>
-      <button
-        onClick={() => setIsOpen(true)}
-        className="px-3 py-1 transition-colors duration-300 bg-gray-200 rounded-md text-pretty hover:text-white hover:bg-gray-700 dark:text-white dark:bg-color dark:hover:bg-teal-600"
-      >
-        Ver detalles
-      </button>
+      {!isControlled && (
+        <button
+          onClick={() => setIsOpen(true)}
+          className="px-3 py-1 transition-colors duration-300 bg-gray-200 rounded-md text-pretty hover:text-white hover:bg-gray-700 dark:text-white dark:bg-color dark:hover:bg-teal-600"
+        >
+          Ver detalles
+        </button>
+      )}
 
       <ModalDefault
         isOpen={isOpen}

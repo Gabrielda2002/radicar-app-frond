@@ -1,8 +1,11 @@
 import React, { useCallback, useMemo } from "react";
-import arrowLeft from "/assets/arrow-left.svg";
-import arrowLeft2 from "/assets/arrow-left2.svg";
-import arrowRight from "/assets/arrow-right.svg";
-import arrowRight2 from "/assets/arrow-right2.svg";
+import {
+  ChevronDoubleLeftIcon,
+  ChevronDoubleRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "@heroicons/react/24/outline";
+
 interface PaginationProps {
   currentPage: number;
   totalPages: number;
@@ -45,25 +48,34 @@ const Pagination: React.FC<PaginationProps> = ({
     [onPageChange, totalPages]
   );
 
+  const baseButton =
+    "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-semibold shadow-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-color/40 disabled:pointer-events-none disabled:opacity-40";
+  const navButton = `${baseButton} cursor-pointer border-gray-200 bg-gray-100 text-gray-700 hover:border-color hover:bg-color hover:text-white dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:border-color dark:hover:bg-color`;
+
   return (
-    <div className="flex items-center justify-center space-x-1 ">
+    <nav
+      aria-label="Paginación"
+      className="mt-6 flex flex-wrap items-center justify-center gap-1.5"
+    >
       <button
         title="Primero"
+        aria-label="Primera página"
         type="button"
-        className="inline-flex items-center justify-center w-10 h-8 py-0 bg-color  border rounded-md shadow-md cursor-pointer dark:bg-color hover:bg-gray-600 dark:hover:bg-teal-400 group"
+        className={navButton}
         onClick={() => handleClick(1)}
         disabled={currentPage === 1}
       >
-        <img className="w-5 group-hover:invert" src={arrowLeft} alt="" />
+        <ChevronDoubleLeftIcon className="h-4 w-4" aria-hidden="true" />
       </button>
       <button
-        title="anterior"
+        title="Anterior"
+        aria-label="Página anterior"
         type="button"
-        className="inline-flex items-center justify-center w-10 h-8 py-0 bg-color border rounded-md shadow-md cursor-pointer dark:bg-color hover:bg-gray-600 dark:hover:bg-teal-400 group"
+        className={navButton}
         onClick={() => handleClick(currentPage - 1)}
         disabled={currentPage === 1}
       >
-        <img className="w-5 group-hover:invert" src={arrowLeft2} alt="" />
+        <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
       </button>
       {Array.from(
         { length: endPage - startPage + 1 },
@@ -72,11 +84,13 @@ const Pagination: React.FC<PaginationProps> = ({
         <button
           key={page}
           type="button"
-          title={`Pagina ${page}`}
-          className={`inline-flex items-center justify-center w-10 h-8 text-sm font-bold border rounded shadow-md ${
+          title={`Página ${page}`}
+          aria-label={`Página ${page}`}
+          aria-current={page === currentPage ? "page" : undefined}
+          className={`${baseButton} cursor-pointer ${
             page === currentPage
-              ? "dark:bg-gray-900 border-teal-500 dark:border-white bg-color/50 dark:hover:bg-gray-800 hover:bg-gray-300"
-              : "text-stone-600 dark:text-white  bg-gray-200  dark:bg-gray-800  hover:bg-gray-500 hover:text-white dark:hover:bg-color2/40"
+              ? "border-color bg-color text-white"
+              : "border-gray-200 bg-gray-100 text-gray-700 hover:border-color hover:text-color dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:text-white"
           }`}
           onClick={() => handleClick(page)}
         >
@@ -84,24 +98,26 @@ const Pagination: React.FC<PaginationProps> = ({
         </button>
       ))}
       <button
-        title="siguiente"
+        title="Siguiente"
+        aria-label="Página siguiente"
         type="button"
-        className="inline-flex items-center justify-center w-10 h-8 py-0 bg-color border rounded-md shadow-md cursor-pointer dark:bg-color hover:bg-gray-600 dark:hover:bg-teal-400 group"
+        className={navButton}
         onClick={() => handleClick(currentPage + 1)}
         disabled={currentPage === totalPages}
       >
-        <img className="w-5 group-hover:invert" src={arrowRight2} alt="" />
+        <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
       </button>
       <button
-        title="ultimo"
+        title="Último"
+        aria-label="Última página"
         type="button"
-        className="inline-flex items-center justify-center w-10 h-8 py-0 bg-color border rounded-md shadow-md cursor-pointer dark:bg-color hover:bg-gray-600 dark:hover:bg-teal-400 group"
+        className={navButton}
         onClick={() => handleClick(totalPages)}
         disabled={currentPage === totalPages}
       >
-        <img className="w-5 group-hover:invert" src={arrowRight} alt="" />
+        <ChevronDoubleRightIcon className="h-4 w-4" aria-hidden="true" />
       </button>
-    </div>
+    </nav>
   );
 };
 

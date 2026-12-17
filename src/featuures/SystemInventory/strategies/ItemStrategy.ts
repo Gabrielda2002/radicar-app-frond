@@ -22,7 +22,7 @@ export interface ItemStrategy<T> {
   getName(item: T): string;
   getTypeLabel(item: T): string | null;
   getSearchFields(): NestedKeyOf<T>[];
-  getIcon(): ReactNode;
+  getIcon(className?: string): ReactNode;
   renderDetailsButton(item: T, tipoItem: IItemType, refreshItems?: () => void): ReactNode;
   renderActionButtons(
     item: T,

@@ -141,7 +141,8 @@ const ModalDevicesRedForm: React.FC<ModalDevicesRedFormProps> = ({
     <>
       <div className="relative group">
         <Button
-          variant="secondary"
+          variant={idItem ? "secondary" : "primary"}
+          data-label={idItem ? "Actualizar Item" : undefined}
           onClick={() => setStadopen(true)}
         >
           {idItem ? (

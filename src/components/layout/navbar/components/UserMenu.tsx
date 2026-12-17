@@ -13,6 +13,7 @@ interface UserMenuProps {
   userIconUrl: string;
   buttonClassName?: string;
   itemsClassName?: string;
+  onOpen?: () => void;
 }
 
 const itemClasses = (theme: "light" | "dark", withPadding = "ps-2") =>
@@ -28,6 +29,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
   avatarUrl,
   buttonClassName,
   itemsClassName,
+  onOpen,
 }) => {
   const [openSubmenuIndex, setOpenSubmenuIndex] = useState<number | null>(null);
   const { user: userLocal } = useAuth();
@@ -134,19 +136,21 @@ export const UserMenu: React.FC<UserMenuProps> = ({
       <MenuButton
         as={Button}
         variant="secondary"
-        className={clsx("gap-2", buttonClassName)}
+        size="xs"
+        className={clsx("h-9 lg:h-12 gap-1.5 lg:gap-2", buttonClassName)}
         aria-label="Menú de usuario"
+        onClick={onOpen}
       >
         <div className="text-right">
-          <p className="text-sm font-medium leading-tight">{userName}</p>
-          <p className="text-xs text-gray-400 leading-tight">{userRol}</p>
+          <p className="text-xs lg:text-sm font-medium leading-tight">{userName}</p>
+          <p className="text-[11px] lg:text-xs text-gray-400 leading-tight">{userRol}</p>
         </div>
-        <img alt="Profile" src={avatarUrl} className="object-cover w-8 h-8 rounded-full" />
+        <img alt="Profile" src={avatarUrl} className="object-cover w-7 h-7 lg:w-8 lg:h-8 rounded-full" />
       </MenuButton>
 
       <Menu.Items
-        transition
-        className={`${theme === "dark" ? "bg-gray-800" : "bg-white"} rounded-md shadow-lg ring-1 ring-black ring-opacity-5 ${
+        modal={false}
+        className={`${theme === "dark" ? "bg-gray-800 border-gray-700" : "bg-white border-gray-200"} rounded-2xl border shadow-lg ${
           itemsClassName ?? ""
         }`}
       >

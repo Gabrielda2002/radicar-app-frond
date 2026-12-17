@@ -188,6 +188,7 @@ const ModalAccesorioItem: React.FC<ModalAccesorioItemProps> = ({
     <>
       <div className="relative group">
         <button
+          data-label="Agregar Accesorio"
           className="p-2 duration-200 border rounded-md hover:bg-gray-200 focus:outline-none dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 dark:border-gray-700"
           onClick={() => setStadopen(true)}
         >

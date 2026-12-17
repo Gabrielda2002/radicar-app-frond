@@ -84,6 +84,7 @@ const ModalTablaSeguimientoItem: React.FC<ModalTablaseguimientoItemProps> = ({
       <div className="relative group">
         <Button
           variant="secondary"
+          data-label="Seguimientos"
           onClick={() => setStadopen(true)}
         >
           <WrenchScrewdriverIcon className="w-7 h-7" />
