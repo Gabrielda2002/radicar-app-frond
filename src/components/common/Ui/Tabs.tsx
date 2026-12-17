@@ -15,6 +15,7 @@ interface TabsProps {
   defaultTab?: string;
   onChange?: (tabId: string) => void;
   variant?: "default" | "pills" | "underline";
+  activeColor?: "blue" | "teal";
   fullWidth?: boolean;
   className?: string;
 }
@@ -24,6 +25,7 @@ const Tabs: React.FC<TabsProps> = ({
   defaultTab,
   onChange,
   variant = "default",
+  activeColor = "blue",
   fullWidth = false,
   className,
 }) => {
@@ -47,12 +49,17 @@ const Tabs: React.FC<TabsProps> = ({
     const baseClasses = "transition-all duration-200 font-medium";
 
     if (variant === "underline") {
+      const activeUnderlineClasses =
+        activeColor === "teal"
+          ? "border-teal-600 text-teal-700 dark:text-teal-400 dark:border-teal-400"
+          : "border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400";
+
       return clsx(
         baseClasses,
-        "border-b-2 rounded-none px-4 py-2",
+        "border-b-2 rounded-none px-4 py-2.5 whitespace-nowrap",
         isActive
-          ? "border-blue-500 text-blue-600 dark:text-blue-400 dark:border-blue-400"
-          : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:border-gray-300"
+          ? activeUnderlineClasses
+          : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:border-gray-300 dark:hover:border-gray-600"
       );
     }
 
@@ -74,8 +81,10 @@ const Tabs: React.FC<TabsProps> = ({
       {/* Tab Headers */}
       <div
         className={clsx(
-          "flex gap-1",
-          variant === "underline" && "border-b border-gray-200 dark:border-gray-700",
+          "flex flex-wrap",
+          variant === "underline"
+            ? "gap-2 border-b border-gray-200 dark:border-gray-700"
+            : "gap-1",
           fullWidth && "w-full"
         )}
         role="tablist"

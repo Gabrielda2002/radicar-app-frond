@@ -10,7 +10,7 @@ import upload from "/assets/upload.svg";
 
 import InformationPerfil from "../components/InformationPerfil";
 import Tabs, { TabItem } from "@/components/common/Ui/Tabs";
-import { Lock, User } from "lucide-react";
+import { Lock, Scale, User, UserPen } from "lucide-react";
 import PasswordUpdateForm from "../components/PasswordUpdateForm";
 import UserBalanceVacations from "../components/UserBalanceVacations";
 
@@ -46,7 +46,7 @@ const Perfil: React.FC = () => {
     {
       id: "balance",
       label: "Mis Balances",
-      icon: <User size={18} />,
+      icon: <Scale size={18} />,
       content: (
         <UserBalanceVacations />
       )
@@ -54,7 +54,7 @@ const Perfil: React.FC = () => {
     {
       id: "update-data-user",
       label: "Actualizar Datos",
-      icon: <Lock size={18} />,
+      icon: <UserPen size={18} />,
       content: (
           <UserDataUpdateForm initialUserData={profile} />
       )
@@ -134,8 +134,9 @@ const Perfil: React.FC = () => {
             <Tabs
               tabs={tabs}
               defaultTab="datos-personales"
-              variant="default"
-              className="p-4"
+              variant="underline"
+              activeColor="teal"
+              className="p-6"
             />
             <input
               type="file"
