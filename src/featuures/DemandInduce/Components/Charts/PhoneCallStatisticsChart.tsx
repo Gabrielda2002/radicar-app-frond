@@ -197,7 +197,7 @@ const PhoneCallStatisticsChart: React.FC<PhoneCallStatisticsChartProps> = ({
   return (
     <>
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             {title}
           </h3>
@@ -208,25 +208,30 @@ const PhoneCallStatisticsChart: React.FC<PhoneCallStatisticsChartProps> = ({
           )}
         </div>
         {chartData && chartData.length > 0 ? (
-          <div className="h-80" onClick={handleChartClick}>
+          <div className="h-72" onClick={handleChartClick}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={chartData}
-                margin={{ top: 40, right: 30, left: 20, bottom: 60 }}
+                margin={{ top: 28, right: 20, left: 0, bottom: 20 }}
               >
                 <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
                 <XAxis
                   dataKey="profesional"
-                  angle={0}
-                  tickMargin={10}
+                  angle={-25}
+                  tickMargin={8}
                   textAnchor="end"
-                  height={80}
+                  height={65}
                   interval={0}
-                  tick={{ fontSize: 20, fill: `${theme === "dark" ? "#ffffff" : "#000000"}` }}
+                  tick={{
+                    fontSize: 12,
+                    fill: theme === "dark" ? "#D1D5DB" : "#374151",
+                  }}
                 />
                 <YAxis
-                  tick={{ fontSize: 12 }}
-                  className="text-gray-600 dark:text-gray-400"
+                  tick={{
+                    fontSize: 12,
+                    fill: theme === "dark" ? "#D1D5DB" : "#374151",
+                  }}
                 />
                 <Tooltip content={<CustomTooltip />} />
                 <Legend />
@@ -235,6 +240,7 @@ const PhoneCallStatisticsChart: React.FC<PhoneCallStatisticsChartProps> = ({
                   name="Llamadas Efectivas"
                   fill="#7EB77F"
                   radius={[2, 2, 0, 0]}
+                  maxBarSize={44}
                   label={<EffectiveLabelContent />}
                 />
                 <Bar
@@ -242,6 +248,7 @@ const PhoneCallStatisticsChart: React.FC<PhoneCallStatisticsChartProps> = ({
                   name="Llamadas No Efectivas"
                   fill="#A44A3F"
                   radius={[2, 2, 0, 0]}
+                  maxBarSize={44}
                   label={<NotEffectiveLabelContent />}
                 />
               </BarChart>

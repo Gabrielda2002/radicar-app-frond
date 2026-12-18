@@ -22,6 +22,7 @@ const StatisticsResultCallChart: React.FC<StatisticsByProgramChartProps> = ({
 }) => {
 
   const { theme } = useTheme();
+  const [chartWidth, setChartWidth] = useState(0);
   const [isTooltipFixed, setIsTooltipFixed] = useState(false);
   const [fixedTooltipData, setFixedTooltipData] = useState<any>(null);
 
@@ -58,15 +59,15 @@ const StatisticsResultCallChart: React.FC<StatisticsByProgramChartProps> = ({
       const total = chartData.reduce((sum, item) => sum + item.cantidad, 0);
 
       return (
-        <div className="bg-white dark:bg-gray-800 p-4 border border-gray-200 dark:border-gray-600 rounded-lg shadow-lg max-w-md">
-          <p className="font-semibold text-gray-900 dark:text-gray-100 mb-3">
+        <div className="w-full min-w-0 rounded-lg border border-gray-200 bg-white p-4 shadow-lg dark:border-gray-600 dark:bg-gray-800">
+          <p className="mb-3 break-words font-semibold text-gray-900 dark:text-gray-100">
             Resumen de Resultados de Llamadas
           </p>
           <div className="space-y-2 max-h-fit overflow-y-auto">
             {chartData.map((item, index) => (
               <div
                 key={index}
-                className="grid grid-cols-3 justify-between items-center"
+                className="grid grid-cols-[minmax(0,1fr)_3rem_4rem] items-center gap-2"
               >
                 <p className="text-gray-700 dark:text-gray-300 text-sm pr-2">
                   {item.resultadoLlamada}:
@@ -152,7 +153,7 @@ const StatisticsResultCallChart: React.FC<StatisticsByProgramChartProps> = ({
   return (
     <>
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
             {title}
           </h3>
@@ -163,31 +164,55 @@ const StatisticsResultCallChart: React.FC<StatisticsByProgramChartProps> = ({
           )}
         </div>
         {data && data.length > 0 ? (
-          <div className="h-80" onClick={handleChartClick}>
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-72" onClick={handleChartClick}>
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              onResize={(width) => setChartWidth(width)}
+            >
               <BarChart
                 data={chartData}
-                margin={{ top: 20, right: 30, left: 20, bottom: 60 }}
+                margin={{ top: 20, right: 20, left: 0, bottom: 20 }}
               >
                 <CartesianGrid strokeDasharray="3 3" className="opacity-30" />
                 <XAxis
                   dataKey="resultadoLlamada"
-                  tickMargin={10}
-                  height={80}
+                  angle={-25}
+                  textAnchor="end"
+                  tickMargin={8}
+                  height={70}
                   interval={0}
-                  tick={{ fontSize: 20, fill: `${theme === "dark" ? "#ffffff" : "#000000"}` }}
+                  tick={{
+                    fontSize: 12,
+                    fill: theme === "dark" ? "#D1D5DB" : "#374151",
+                  }}
                 />
                 <YAxis
-                  tick={{ fontSize: 12 }}
-                  className="text-gray-600 dark:text-gray-400"
+                  tick={{
+                    fontSize: 12,
+                    fill: theme === "dark" ? "#D1D5DB" : "#374151",
+                  }}
                 />
-                <Tooltip content={<CustomTooltip />} />
+                <Tooltip
+                  content={<CustomTooltip />}
+                  cursor={false}
+                  position={{
+                    x: Math.max(8, chartWidth - Math.min(400, chartWidth - 16) - 8),
+                    y: 8,
+                  }}
+                  wrapperStyle={{
+                    width: chartWidth > 0 ? Math.min(400, chartWidth - 16) : 320,
+                    pointerEvents: "none",
+                  }}
+                />
                 {/* <Legend /> */}
                 <Bar
                   dataKey="cantidad"
                   name="Cantidad"
                   fill="#46ACC2"
                   radius={[4, 4, 0, 0]}
+                  maxBarSize={52}
+                  activeBar={false}
                 />
               </BarChart>
             </ResponsiveContainer>
