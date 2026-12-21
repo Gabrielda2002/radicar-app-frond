@@ -1,14 +1,13 @@
 import { IComment } from "@/models/IComment";
 import { api } from "@/utils/api-config";
 import { create } from "zustand";
-import { DeskSource } from "../types/ITickets";
-import { DESK_VIEW_CONFIG, getCommentsEndpoint } from "../config/ConfigDesk";
+import { getCommentsEndpoint } from "../config/ConfigDesk";
 import useTicketsStore from "./useTicketsStore";
 
 interface UseCommentStore {
     comments: IComment[];
     addComment: (endpoint: string, data: Object, onSuccess?: () => void) => void;
-    fetchComments: (source: DeskSource, ticketId: number) => Promise<void>;
+    fetchComments: (ticketId: number) => Promise<void>;
     isLoading: boolean;
     error: string | null;
 }
@@ -24,18 +23,10 @@ const useCommentStore = create<UseCommentStore>((set) => ({
 
             const response = await api.post(endpoint, data);
 
-            const ticketsStore = useTicketsStore.getState()
-            const fetchTickets = ticketsStore.fetchTickets
-
-            const endPoints = DESK_VIEW_CONFIG[localStorage.getItem("rol") ?? ""] ?? ["/tickets-table"];
-        
-            console.log('endpoints seleccionados', endPoints)
-
             if (response.status === 201 || response.status === 200) {
-                await fetchTickets(endPoints);
+                await useTicketsStore.getState().fetchTickets();
                 onSuccess?.();
             }
-
         } catch (error: any) {
             if (error?.response?.status === 500) {
                 set({ error: "Error del servidor. Por favor, inténtalo de nuevo más tarde." });
@@ -47,11 +38,11 @@ const useCommentStore = create<UseCommentStore>((set) => ({
         }
     },
 
-    fetchComments: async (source: DeskSource, ticketId: number) => {
+    fetchComments: async (ticketId: number) => {
         try {
             set({ isLoading: true, error: null, comments: [] });
 
-            const endpoint = getCommentsEndpoint(source, ticketId);
+            const endpoint = getCommentsEndpoint(ticketId);
             const response = await api.get(endpoint);
 
             const data = response.data.map((comment: IComment) => ({
@@ -69,8 +60,7 @@ const useCommentStore = create<UseCommentStore>((set) => ({
         } finally {
             set({ isLoading: false });
         }
-    }
-
+    },
 }));
 
 export default useCommentStore;

@@ -1,17 +1,4 @@
 import { FilterFieldConfig } from "@/components/common/ReusableTable";
-import { DeskSource } from "@/featuures/HelpDesk/types/ITickets";
-
-interface DeskConfig {
-    endpoint: string;
-    label: DeskSource;
-}
-
-export const DESK_CONFIG: Record<string, DeskConfig> = {
-    sistemas: { endpoint: "/tickets-table", label: "sistemas" },
-    infraestructura: { endpoint: "/infrastructure-tickets/table", label: "infraestructura" },
-    sst: { endpoint: "/sst-tickets/table", label: "sst" }
-};
-
 
 export const TICKET_FILTER_CONFIG: FilterFieldConfig[] = [
     {

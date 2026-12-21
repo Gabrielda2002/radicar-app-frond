@@ -1,9 +1,9 @@
 //*Funciones y Hooks
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect } from "react";
 
 //*Properties
 import ModalSection from "@/components/common/HeaderPage/HeaderPage.tsx";
-import { type ITicketsWithSource, type DeskSource } from "../types/ITickets";
+import { type ITickets } from "../types/ITickets";
 import CerrarModal from "../Components/ModalCerrarTicket";
 import ModalCommetsTicket from "../Components/ModalCommetsTicket";
 import {
@@ -19,20 +19,7 @@ import Button from "@/components/common/Ui/Button";
 import { useSecureFileAccess } from "@/featuures/SystemGC/Hooks/useSecureFileAccess";
 import useTicketsStore from "../Store/useTicketsStore";
 import { Paperclip } from "lucide-react";
-import { useAuth } from "@/context/authContext";
-import { ATTACHMENT_BUCKET, DESK_VIEW_CONFIG } from "../config/ConfigDesk";
-import Tabs, { type TabItem } from "@/components/common/Ui/Tabs";
-
-const DESK_SOURCE_MAP: Record<string, DeskSource> = {
-  "/tickets-table": "sistemas",
-  "/infrastructure-tickets/table": "infraestructura",
-  "/sst-tickets/table": "sst"
-};
-
-function getDesksForRole(rol: string | null | undefined): DeskSource[] {
-  const endpoints = DESK_VIEW_CONFIG[rol ?? ""] ?? ["/tickets-table"];
-  return endpoints.map((ep) => DESK_SOURCE_MAP[ep] ?? "sistemas");
-}
+import { DESK_CONFIG } from "../config/ConfigDesk";
 
 /** Configuración de filtros para la tabla de tickets */
 const TICKET_FILTER_CONFIG: FilterFieldConfig[] = [
@@ -86,35 +73,27 @@ const TICKET_FILTER_CONFIG: FilterFieldConfig[] = [
 ];
 
 const ProcessHelpDesk = () => {
-
-  const [activeDesk, setActiveDesk] = useState<DeskSource>("sistemas");
-  const { deskState, fetchDeskTickets } = useTicketsStore();
-  const { rol } = useAuth();
-
-  const allowedDesks = useMemo(() => getDesksForRole(rol), [rol]);
-  const isMultiDesk = allowedDesks.length > 1;
+  const { tickets, isLoading, error, fetchTickets } = useTicketsStore();
 
   useEffect(() => {
-    if (!allowedDesks.includes(activeDesk)) {
-      setActiveDesk(allowedDesks[0] ?? "sistemas");
-    }
-  }, [allowedDesks]);
-
-  useEffect(() => {
-    if (allowedDesks.includes(activeDesk)) {
-      fetchDeskTickets(activeDesk);
-    }
-  }, [activeDesk, fetchDeskTickets]);
+    fetchTickets();
+  }, [fetchTickets]);
 
   const { downloadSecureFile } = useSecureFileAccess();
 
-  const currentDeskState = deskState[activeDesk] ?? { tickets: [], error: null, isLoading: false };
-  const currentTickets = currentDeskState.tickets;
-
-  const SEARCH_FIELDS: (keyof ITicketsWithSource)[] = ["id", "title", "description", "nameRequester", "lastNameRequester", "category", "priority", "status"];
+  const SEARCH_FIELDS: (keyof ITickets)[] = [
+    "id",
+    "title",
+    "description",
+    "nameRequester",
+    "lastNameRequester",
+    "category",
+    "priority",
+    "status",
+  ];
 
   const tableState = useTableState({
-    data: currentTickets,
+    data: tickets,
     searchFields: SEARCH_FIELDS,
     initialItemsPerPage: 10,
     filterConfig: TICKET_FILTER_CONFIG,
@@ -125,31 +104,31 @@ const ProcessHelpDesk = () => {
       key: "id",
       header: "ID",
       size: "xs" as const,
-      accessor: (item: ITicketsWithSource) => item.id,
+      accessor: (item: ITickets) => item.id,
     },
     {
       key: "title",
       header: "Titulo",
       size: "md" as const,
-      accessor: (item: ITicketsWithSource) => item.title,
+      accessor: (item: ITickets) => item.title,
     },
     {
       key: "tipo",
       header: "Tipo",
       size: "sm" as const,
-      render: (item: ITicketsWithSource) => item.type
+      render: (item: ITickets) => item.type,
     },
     {
       key: "category",
       header: "Categoria",
       size: "md" as const,
-      accessor: (item: ITicketsWithSource) => item.category,
+      accessor: (item: ITickets) => item.category,
     },
     {
       key: "description",
       header: "Descripcion",
       size: "lg" as const,
-      accessor: (item: ITicketsWithSource) => (
+      accessor: (item: ITickets) => (
         <span className="line-clamp-5" title={item.description}>
           {item.description}
         </span>
@@ -159,131 +138,92 @@ const ProcessHelpDesk = () => {
       key: "status",
       header: "Estado",
       size: "sm" as const,
-      render: (item: ITicketsWithSource) => (
+      render: (item: ITickets) => (
         <span className={getStatusColor(item.status)}>
           {item.status}
         </span>
-      )
+      ),
     },
     {
       key: "priority",
       header: "Prioridad",
       size: "sm" as const,
-      render: (item: ITicketsWithSource) => (
+      render: (item: ITickets) => (
         <span className={getPriorityColor(item.priority)}>
           {item.priority}
         </span>
-      )
+      ),
     },
     {
       key: "nameRequester",
       header: "Nombre",
       size: "md" as const,
-      accessor: (item: ITicketsWithSource) => item.nameRequester,
+      accessor: (item: ITickets) => item.nameRequester,
     },
     {
       key: "lastName",
       header: "Apellido",
       size: "md" as const,
-      accessor: (item: ITicketsWithSource) => item.lastNameRequester,
+      accessor: (item: ITickets) => item.lastNameRequester,
     },
     {
       key: "phoneNumber",
       header: "Celular",
       size: "md" as const,
-      accessor: (item: ITicketsWithSource) => item.phone,
+      accessor: (item: ITickets) => item.phone,
     },
     {
       key: "headquarter",
       header: "Sede",
       size: "md" as const,
-      accessor: (item: ITicketsWithSource) => item.headquarter,
-    },
-    {
-      key: "locationDescription",
-    header: "Descripcion Ubicacion",
-      size: "md" as const,
-      accessor: (item: ITicketsWithSource) => item.locationDescription || "N/A",
+      accessor: (item: ITickets) => item.headquarter,
     },
     {
       key: "municipio",
       header: "Municipio",
       size: "sm" as const,
-      accessor: (item: ITicketsWithSource) => item.municipio,
+      accessor: (item: ITickets) => item.municipio,
     },
     {
       key: "createdAt",
       header: "Creacion",
       size: "md" as const,
-      accessor: (item: ITicketsWithSource) => FormatDate(item.createdAt),
+      accessor: (item: ITickets) => FormatDate(item.createdAt),
     },
     {
       key: "updatedAt",
       header: "Ultima modificacion",
       size: "md" as const,
-      accessor: (item: ITicketsWithSource) => FormatDate(item.updatedAt),
+      accessor: (item: ITickets) => FormatDate(item.updatedAt),
     },
     {
       key: "attachment",
       header: "Acciones",
       size: "md" as const,
-      render: (item: ITicketsWithSource) => (
+      render: (item: ITickets) => (
         <div className="grid gap-2">
-          {item.attachments.length > 0 && (
+          {item.attachments.length > 0 &&
             item.attachments.map((a) => (
               <Button
                 key={a.id}
                 variant="any"
                 icon={<Paperclip className="w-4 h-4" />}
                 className="p-2 duration-300 ease-in-out bg-gray-200 rounded-full hover:text-white hover:bg-gray-700 dark:text-white focus:outline-none dark:hover:opacity-80 dark:bg-gray-500"
-                onClick={() => downloadSecureFile(
-                  a.id.toString(),
-                  ATTACHMENT_BUCKET[item._source] ?? "attachments-tickets"
-                )}
+                onClick={() =>
+                  downloadSecureFile(a.id.toString(), DESK_CONFIG.attachmentBucket)
+                }
               />
-            ))
-          )}
-          <ModalCommetsTicket idTicket={item.id} source={item._source} />
+            ))}
+          <ModalCommetsTicket idTicket={item.id} />
           {item.status != "Cerrado" && (
             <Suspense fallback={<LoadingSpinner />}>
               <CerrarModal ticket={item} />
             </Suspense>
           )}
         </div>
-      )
+      ),
     },
-  ]
-
-  const renderTable = () => (
-    <DataTableContainer
-      searchValue={tableState.searchQuery}
-      onSearchChange={tableState.setSearchQuery}
-      itemsPerPage={tableState.itemsPerPage}
-      onItemsPerPageChange={tableState.setItemsPerPage}
-      currentPage={tableState.currentPage}
-      totalPages={tableState.totalPages}
-      onPageChange={tableState.paginate}
-      filterState={tableState.filterState}
-    >
-      <DataTable
-        data={tableState.currentData()}
-        columns={columns}
-        getRowKey={(item) => item.id.toString()}
-        loading={currentDeskState.isLoading}
-        error={currentDeskState.error}
-      />
-    </DataTableContainer>
-  );
-
-  const handleTabChange = (tabId: string) => {
-    setActiveDesk(tabId as DeskSource);
-  };
-
-  const tabs: TabItem[] = allowedDesks.map((desk) => ({
-    id: desk,
-    label: desk.charAt(0).toUpperCase() + desk.slice(1),
-    content: renderTable(),
-  }));
+  ];
 
   return (
     <>
@@ -294,11 +234,24 @@ const ProcessHelpDesk = () => {
           { label: "/ GestiónTickets", path: "" },
         ]}
       />
-      {isMultiDesk ? (
-        <Tabs tabs={tabs} variant="underline" onChange={handleTabChange} />
-      ) : (
-        renderTable()
-      )}
+      <DataTableContainer
+        searchValue={tableState.searchQuery}
+        onSearchChange={tableState.setSearchQuery}
+        itemsPerPage={tableState.itemsPerPage}
+        onItemsPerPageChange={tableState.setItemsPerPage}
+        currentPage={tableState.currentPage}
+        totalPages={tableState.totalPages}
+        onPageChange={tableState.paginate}
+        filterState={tableState.filterState}
+      >
+        <DataTable
+          data={tableState.currentData()}
+          columns={columns}
+          getRowKey={(item) => item.id.toString()}
+          loading={isLoading}
+          error={error}
+        />
+      </DataTableContainer>
     </>
   );
 };

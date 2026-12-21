@@ -1,52 +1,27 @@
 import { useFormik } from "formik";
-
 import { useCallback, useState } from "react";
-
 import * as Yup from "yup";
-
-import LoadingSpinner from "@/components/common/LoadingSpinner/LoadingSpinner";
-
 import { toast } from "react-toastify";
-
 import { MdSupportAgent } from "react-icons/md";
-
 import FormModal from "@/components/common/Ui/FormModal";
-
 import Button from "@/components/common/Ui/Button";
-
 import Select from "@/components/common/Ui/Select";
-
 import Input from "@/components/common/Ui/Input";
-
 import { AnimatePresence } from "framer-motion";
-
 import { IoDocumentTextOutline } from "react-icons/io5";
-
 import InputAutocompletado from "@/components/common/InputAutoCompletado/InputAutoCompletado";
-
 import Textarea from "@/components/common/Ui/Textarea";
-
 import useTicketsStore from "../Store/useTicketsStore";
-
 import { DESK_CONFIG } from "../config/ConfigDesk";
 
-type DeskType = keyof typeof DESK_CONFIG;
-
-const DESK_OPTIONS = Object.entries(DESK_CONFIG).map(([value, cfg]) => ({
-  value,
-  label: cfg.label,
-}));
-
 interface TicketFormValues {
-  deskType: DeskType | "";
   type: string;
   title: string;
   description: string;
   categoryId: string;
-  locationDescription: string;
   file: File | null;
   attachmentType?: string;
-  headquartersId: string;
+  userId: string | number;
 }
 
 const HelpDesk = () => {
@@ -55,18 +30,10 @@ const HelpDesk = () => {
   const { createTicket, error, isLoading } = useTicketsStore();
 
   const user = localStorage.getItem("user");
-
   const idUsuario = user ? JSON.parse(user).id : "";
 
   const schemaValidation = Yup.object({
-    deskType: Yup.string().required("La mesa de ayuda es requerida"),
-
-    type: Yup.string().when("deskType", {
-      is: "sistemas",
-      then: (schema) =>
-        schema.required("El tipo es requerido para la mesa de sistemas"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
+    type: Yup.string().required("El tipo es requerido"),
 
     title: Yup.string()
       .required("El titulo es requerido")
@@ -80,18 +47,6 @@ const HelpDesk = () => {
 
     categoryId: Yup.number().required("La categoria es requerida"),
 
-    locationDescription: Yup.string().when("deskType", {
-      is: "infraestructura",
-      then: (schema) => schema.required("La localización es requerida"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-
-    headquartersId: Yup.string().when("deskType", {
-      is: "infraestructura",
-      then: (schema) => schema.required("La sede es requerida"),
-      otherwise: (schema) => schema.notRequired(),
-    }),
-
     file: Yup.mixed<File>()
       .nullable()
       .test(
@@ -99,11 +54,9 @@ const HelpDesk = () => {
         "El archivo es requerido cuando se selecciona un tipo de archivo",
         function (value) {
           const attachmentType = (this.parent?.attachmentType ?? "") as string;
-
           const hasAttachmentType = attachmentType.trim().length > 0;
 
           if (!hasAttachmentType) return true;
-
           return value instanceof File;
         },
       )
@@ -112,7 +65,6 @@ const HelpDesk = () => {
         "El archivo es demasiado grande. El tamaño máximo es 5MB.",
         (value) => {
           if (!(value instanceof File)) return true;
-
           return value.size <= 5 * 1024 * 1024;
         },
       ),
@@ -124,11 +76,9 @@ const HelpDesk = () => {
         "El tipo de archivo es requerido cuando se adjunta un archivo",
         function (value) {
           const file = this.parent?.file as File | null | undefined;
-
           const hasFile = file instanceof File;
 
           if (!hasFile) return true;
-
           return typeof value === "string" && value.trim().length > 0;
         },
       ),
@@ -136,55 +86,32 @@ const HelpDesk = () => {
 
   const handleSubmit = useCallback(
     async (values: TicketFormValues) => {
-      const config = DESK_CONFIG[values.deskType as DeskType];
-
-      await createTicket(config.createEndpoint, values, () => {
+      await createTicket(values, () => {
         toast.success("Ticket creado exitosamente.");
-
         formik.resetForm();
-
         setIsModalOpen(false);
       });
     },
-    [idUsuario],
+    [createTicket],
   );
 
-  const formik = useFormik({
+  const formik = useFormik<TicketFormValues>({
     initialValues: {
-      deskType: "" as DeskType | "",
       title: "",
       type: "",
       description: "",
       categoryId: "",
-      locationDescription: "",
       file: null,
       attachmentType: "",
-      headquartersId: "",
       userId: idUsuario,
     },
-
     validationSchema: schemaValidation,
-
     onSubmit: handleSubmit,
   });
 
-  const activeConfig = formik.values.deskType
-    ? DESK_CONFIG[formik.values.deskType as DeskType]
-    : null;
-
-  const handleDeskTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    formik.handleChange(e);
-
-    formik.setFieldValue("categoryId", "");
-
-    formik.setFieldValue("type", "");
-  };
-
-  const handleOpenModal = async () => {
+  const handleOpenModal = () => {
     setIsModalOpen(true);
   };
-
-  if (isLoading) return <LoadingSpinner />;
 
   return (
     <>
@@ -215,85 +142,50 @@ const HelpDesk = () => {
 
           <p className="text-base text-black dark:text-gray-200">
             Por favor rellene los siguientes campos con su respectiva
-            informacion para solicitar ayuda relacionada con el area
-            seleccionada.
+            informacion para solicitar ayuda.
           </p>
 
           <div>
             <div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="col-span-1 sm:col-span-2">
-                  <Select
-                    options={DESK_OPTIONS}
-                    label="Mesa de Ayuda"
-                    id="deskType"
-                    name="deskType"
-                    value={formik.values.deskType}
-                    onChange={handleDeskTypeChange}
-                    onBlur={formik.handleBlur}
-                    variant="default"
-                    error={
-                      formik.touched.deskType && formik.errors.deskType
-                        ? formik.errors.deskType
-                        : undefined
-                    }
-                    touched={formik.touched.deskType}
-                    required
-                  />
-                </div>
-
-                {formik.values.deskType === "sistemas" && (
-                  <Select
-                    options={[
-                      {
-                        value: "Solicitud",
-                        label: "Solicitud",
-                      },
-                      {
-                        value: "Incidente",
-                        label: "Incidente",
-                      },
-                    ]}
-                    label="Tipo"
-                    id="type"
-                    name="type"
-                    value={formik.values.type}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    variant="default"
-                    error={
-                      formik.touched.type && formik.errors.type
-                        ? formik.errors.type
-                        : undefined
-                    }
-                    touched={formik.touched.type}
-                    required
-                    disabled={!formik.values.deskType}
-                  />
-                )}
+                <Select
+                  options={[
+                    { value: "Solicitud", label: "Solicitud" },
+                    { value: "Incidente", label: "Incidente" },
+                  ]}
+                  label="Tipo"
+                  id="type"
+                  name="type"
+                  value={formik.values.type}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  variant="default"
+                  error={
+                    formik.touched.type && formik.errors.type
+                      ? formik.errors.type
+                      : undefined
+                  }
+                  touched={formik.touched.type}
+                  required
+                />
 
                 <InputAutocompletado
                   label="Categoria"
                   required
                   apiRoute={
-                    activeConfig
-                      ? activeConfig.categoryRequiresType
-                        ? formik.values.type
-                          ? `${activeConfig.categoryRoute}/${formik.values.type}`
-                          : ""
-                        : activeConfig.categoryRoute
-                      : ""
+                    DESK_CONFIG.categoryRequiresType
+                      ? formik.values.type
+                        ? `${DESK_CONFIG.categoryRoute}/${formik.values.type}`
+                        : ""
+                      : DESK_CONFIG.categoryRoute
                   }
                   onInputChanged={(value: string) => {
                     formik.setFieldValue("categoryId", value);
                   }}
                   placeholder={
-                    !formik.values.deskType
-                      ? "Primero selecciona una mesa"
-                      : activeConfig?.categoryRequiresType &&
-                          !formik.values.type
-                        ? "Primero selecciona un tipo"
-                        : "Buscar categoría..."
+                    DESK_CONFIG.categoryRequiresType && !formik.values.type
+                      ? "Primero selecciona un tipo"
+                      : "Buscar categoría..."
                   }
                   error={
                     formik.touched.categoryId && formik.errors.categoryId
@@ -301,11 +193,7 @@ const HelpDesk = () => {
                       : undefined
                   }
                   touched={formik.touched.categoryId}
-                  disabled={
-                    !formik.values.deskType ||
-                    (!!activeConfig?.categoryRequiresType &&
-                      !formik.values.type)
-                  }
+                  disabled={DESK_CONFIG.categoryRequiresType && !formik.values.type}
                 />
 
                 <Input
@@ -324,43 +212,9 @@ const HelpDesk = () => {
                   required
                 />
 
-                {activeConfig?.showLocation && (
-                  <Input
-                    label="Localización"
-                    id="locationDescription"
-                    name="locationDescription"
-                    value={formik.values.locationDescription}
-                    onChange={formik.handleChange}
-                    onBlur={formik.handleBlur}
-                    placeholder="Ej: Consultorio 3 - Piso 2"
-                    error={
-                      formik.touched.locationDescription &&
-                      formik.errors.locationDescription
-                        ? formik.errors.locationDescription
-                        : undefined
-                    }
-                    touched={formik.touched.locationDescription}
-                    required
-                  />
-                )}
-
-                {activeConfig?.showHeadquarter && (
-                  <InputAutocompletado
-                    label="Lugar Radicación"
-                    onInputChanged={(value) =>
-                      formik.setFieldValue("headquartersId", value)
-                    }
-                    apiRoute="headquarters/name"
-                    error={formik.errors.headquartersId}
-                    touched={formik.touched.headquartersId}
-                    placeholder="Ej: Calle 15"
-                    required={true}
-                  />
-                )}
-
                 <Select
                   label="Tipo de Archivo"
-                  options={[...(activeConfig?.attachmentsOptions || [])]}
+                  options={[...DESK_CONFIG.attachmentsOptions]}
                   id="attachmentType"
                   name="attachmentType"
                   value={formik.values.attachmentType}
@@ -368,8 +222,7 @@ const HelpDesk = () => {
                   onBlur={formik.handleBlur}
                   variant="default"
                   error={
-                    formik.touched.attachmentType &&
-                    formik.errors.attachmentType
+                    formik.touched.attachmentType && formik.errors.attachmentType
                       ? formik.errors.attachmentType
                       : undefined
                   }
@@ -382,10 +235,7 @@ const HelpDesk = () => {
                   id="file"
                   name="file"
                   onChange={(event) => {
-                    const file = event.target.files
-                      ? event.target.files[0]
-                      : null;
-
+                    const file = event.target.files ? event.target.files[0] : null;
                     formik.setFieldValue("file", file);
                   }}
                   onBlur={formik.handleBlur}

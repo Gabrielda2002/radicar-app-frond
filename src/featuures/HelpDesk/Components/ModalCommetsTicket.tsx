@@ -2,18 +2,15 @@ import React, { useState } from "react";
 import { FormatDate } from "@/utils/FormatDate";
 import { MessageSquare, Loader2 } from "lucide-react";
 import useCommentStore from "../Store/useCommentStore";
-import { DeskSource } from "../types/ITickets";
 import Button from "@/components/common/Ui/Button";
 import ModalDefault from "@/components/common/Ui/ModalDefault";
 
 interface ModalCommentsTicketProps {
   idTicket: number;
-  source: DeskSource;
 }
 
 const ModalCommetsTicket: React.FC<ModalCommentsTicketProps> = ({
   idTicket,
-  source,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [expandedComments, setExpandedComments] = useState<Set<number>>(new Set());
@@ -34,7 +31,7 @@ const ModalCommetsTicket: React.FC<ModalCommentsTicketProps> = ({
 
   const handleOpenModal = () => {
     setIsModalOpen(true);
-    fetchComments(source, idTicket);
+    fetchComments(idTicket);
   };
 
   return (
