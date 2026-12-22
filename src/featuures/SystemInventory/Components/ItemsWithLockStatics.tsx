@@ -60,7 +60,7 @@ const ItemsWithLockStatics: React.FC<ItemsWithLockStaticsProps> = ({
         outerRadius?: number;
         percent?: number;
     }) => {
-        if (!cx || !cy || midAngle === undefined || !innerRadius || !outerRadius || !percent) {
+        if (!cx || !cy || midAngle === undefined || !innerRadius || !outerRadius || !percent || percent < 0.05) {
             return null;
         }
         
@@ -104,56 +104,61 @@ const ItemsWithLockStatics: React.FC<ItemsWithLockStaticsProps> = ({
                         {error}
                     </div>
                 ) : withLock ? (
-                    <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+                    <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
                         {/* Gráfico circular */}
-                        <div className="h-72 min-w-0 rounded-lg bg-gray-50 p-3 shadow-sm dark:bg-gray-700 sm:p-4">
-                            <h2 className="text-lg font-medium mb-2 text-gray-700 dark:text-gray-300">
+                        <div className="flex flex-col min-w-0 min-h-80 p-3 bg-gray-50 rounded-lg shadow-sm sm:p-4 dark:bg-gray-700">
+                            <h2 className="mb-2 text-lg font-medium text-gray-700 dark:text-gray-300">
                                 Distribución de Candado
                             </h2>
-                            {isMounted && (
-                            <ResponsiveContainer width="100%" height="90%" minHeight={200}>
-                                <PieChart>
-                                    <Pie
-                                        data={chartData}
-                                        cx="50%"
-                                        cy="50%"
-                                        labelLine={false}
-                                        label={renderCustomizedLabel}
-                                        outerRadius={80}
-                                        fill="#8884d8"
-                                        dataKey="value"
-                                    >
-                                        {chartData.map((_, index) => (
-                                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                                        ))}
-                                    </Pie>
-                                    <Tooltip 
-                                        formatter={(value) => [`${value} ${typeItem === "equipments" ? "equipos" : "ítems"}`, 'Cantidad']} 
-                                    />
-                                    <Legend />
-                                </PieChart>
-                            </ResponsiveContainer>
-                            )}
+                            <div className="flex-1 w-full min-h-60">
+                                {isMounted && (
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <PieChart>
+                                            <Pie
+                                                data={chartData}
+                                                cx="50%"
+                                                cy="44%"
+                                                labelLine={false}
+                                                label={renderCustomizedLabel}
+                                                outerRadius="65%"
+                                                fill="#8884d8"
+                                                dataKey="value"
+                                            >
+                                                {chartData.map((_, index) => (
+                                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                                ))}
+                                            </Pie>
+                                            <Tooltip 
+                                                formatter={(value) => [`${value} ${typeItem === "equipments" ? "equipos" : "ítems"}`, 'Cantidad']} 
+                                            />
+                                            <Legend
+                                                iconSize={10}
+                                                wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }}
+                                            />
+                                        </PieChart>
+                                    </ResponsiveContainer>
+                                )}
+                            </div>
                         </div>
                         
                         {/* Tarjetas con información detallada */}
-                        <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4 xl:h-72">
-                            <div className="bg-orange-50 dark:bg-orange-900/30 p-4 rounded-lg shadow-sm">
-                                <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Bloqueados</h3>
+                        <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4">
+                            <div className="min-w-0 p-3 bg-orange-50 rounded-lg shadow-sm sm:p-4 dark:bg-orange-900/30">
+                                <h3 className="text-sm font-medium text-gray-600 wrap-break-word dark:text-gray-400">Bloqueados</h3>
                                 <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{withLock.withLock || 0}</p>
                                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                                     {getBlockedPercentage()} del total
                                 </p>
                             </div>
-                            <div className="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg shadow-sm">
-                                <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Total</h3>
+                            <div className="min-w-0 p-3 bg-blue-50 rounded-lg shadow-sm sm:p-4 dark:bg-blue-900/30">
+                                <h3 className="text-sm font-medium text-gray-600 wrap-break-word dark:text-gray-400">Total</h3>
                                 <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{withLock.total || 0}</p>
                                 <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                                     {typeItem === "equipments" ? "Equipos" : "Ítems"} registrados
                                 </p>
                             </div>
-                            <div className="col-span-2 bg-green-50 dark:bg-green-900/30 p-3 shadow-sm rounded-lg sm:p-4">
-                                <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Sin Candado</h3>
+                            <div className="col-span-2 min-w-0 p-3 bg-green-50 rounded-lg shadow-sm sm:p-4 dark:bg-green-900/30">
+                                <h3 className="text-sm font-medium text-gray-600 wrap-break-word dark:text-gray-400">Sin Candado</h3>
                                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                                     {(withLock.total || 0) - (withLock.withLock || 0)}
                                 </p>

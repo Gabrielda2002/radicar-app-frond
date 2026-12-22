@@ -55,7 +55,7 @@ const QuantityTypeItens: React.FC<QuantityTypeItensProps> = ({
         outerRadius?: number;
         percent?: number;
     }) => {
-        if (!cx || !cy || midAngle === undefined || !innerRadius || !outerRadius || !percent) return null;
+        if (!cx || !cy || midAngle === undefined || !innerRadius || !outerRadius || !percent || percent < 0.05) return null;
         
         const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
         const x = cx + radius * Math.cos(-midAngle * Math.PI / 180);
@@ -89,39 +89,44 @@ const QuantityTypeItens: React.FC<QuantityTypeItensProps> = ({
                         {error}
                     </div>
                 ) : quantity ? (
-                    <div className='grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2'>
+                    <div className='grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2'>
                         {/* Gráfico circular */}
-                        <div className='h-72 min-w-0 rounded-lg bg-gray-50 p-3 shadow-sm dark:bg-gray-700 sm:p-4'>
-                            <h2 className="text-lg font-medium mb-2 text-gray-700 dark:text-gray-300">Distribución de Items</h2>
-                            {isMounted && (
-                            <ResponsiveContainer width="100%" height="90%" minHeight={200}>
-                                <PieChart>
-                                    <Pie
-                                        data={chartData}
-                                        cx="50%"
-                                        cy="50%"
-                                        labelLine={false}
-                                        label={renderCustomizedLabel}
-                                        outerRadius={80}
-                                        fill="#8884d8"
-                                        dataKey="value"
-                                    >
-                                        {chartData.map((_, index) => (
-                                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                                        ))}
-                                    </Pie>
-                                    <Tooltip formatter={(value) => [`${value} items`, 'Cantidad']} />
-                                    <Legend />
-                                </PieChart>
-                            </ResponsiveContainer>
-                            )}
+                        <div className='flex flex-col min-w-0 min-h-80 p-3 bg-gray-50 rounded-lg shadow-sm sm:p-4 dark:bg-gray-700'>
+                            <h2 className="mb-2 text-lg font-medium text-gray-700 dark:text-gray-300">Distribución de Items</h2>
+                            <div className="flex-1 w-full min-h-60">
+                                {isMounted && (
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <PieChart>
+                                            <Pie
+                                                data={chartData}
+                                                cx="50%"
+                                                cy="44%"
+                                                labelLine={false}
+                                                label={renderCustomizedLabel}
+                                                outerRadius="65%"
+                                                fill="#8884d8"
+                                                dataKey="value"
+                                            >
+                                                {chartData.map((_, index) => (
+                                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                                ))}
+                                            </Pie>
+                                            <Tooltip formatter={(value) => [`${value} items`, 'Cantidad']} />
+                                            <Legend
+                                                iconSize={10}
+                                                wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }}
+                                            />
+                                        </PieChart>
+                                    </ResponsiveContainer>
+                                )}
+                            </div>
                         </div>
 
                         {/* Tarjetas con información detallada */}
                         <div className='grid min-w-0 grid-cols-2 gap-3 sm:gap-4'>
                             {quantity.map((item: IQuantityTypeItems, index: number) => (
-                                <div key={index} className='bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg shadow-sm'>
-                                    <h3 className='text-sm font-medium text-gray-600 dark:text-gray-400'>{item.typeEquipment}</h3>
+                                <div key={index} className='min-w-0 p-3 bg-blue-50 rounded-lg shadow-sm sm:p-4 dark:bg-blue-900/30'>
+                                    <h3 className='text-sm font-medium text-gray-600 wrap-break-word dark:text-gray-400'>{item.typeEquipment}</h3>
                                     <p className='text-2xl font-bold text-gray-800 dark:text-gray-200'>{item.count}</p>
                                 </div>
                             ))}

@@ -57,7 +57,7 @@ const StatiticsScreemItems: React.FC<StatiticsScreemItemsProps> = ({
           className="transition-opacity duration-300"
         >
           {activeSection === 1 && [1].includes(Number(rol)) ? (
-            <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-4 2xl:grid-cols-2">
               <QuantityTypeItens typeItem="equipments" idHeadquartersSelected={idHeadquartersSelected} />
               <ExpiringSoonStatics typeItem="equipments" idHeadquartersSelected={idHeadquartersSelected} />
               <AgeStatics typeItem="equipments"  idHeadquartersSelected={idHeadquartersSelected} />
@@ -65,19 +65,19 @@ const StatiticsScreemItems: React.FC<StatiticsScreemItemsProps> = ({
               {/* <QuantityItemsStatics typeItem="equipos"  idHeadquartersSelected={idHeadquartersSelected} /> */}
             </div>
           ) : activeSection === 3 && [1,6].includes(Number(rol)) ? (
-            <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-4 2xl:grid-cols-2">
               <ExpiringSoonStatics typeItem="general/inventory" idHeadquartersSelected={idHeadquartersSelected} />
               <AgeStatics typeItem="general/inventory" idHeadquartersSelected={idHeadquartersSelected}  />
               {/* <QuantityItemsStatics typeItem="inventario/general" idHeadquartersSelected={idHeadquartersSelected}  /> */}
             </div>
           ) : activeSection === 4 && [1].includes(Number(rol)) ? (
-            <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-4 2xl:grid-cols-2">
               {/* <QuantityItemsStatics typeItem="inventario/televisores" idHeadquartersSelected={idHeadquartersSelected}  /> */}
               <AgeStatics typeItem="tv/inventory" idHeadquartersSelected={idHeadquartersSelected}  />
               <ExpiringSoonStatics typeItem="tv/inventory" idHeadquartersSelected={idHeadquartersSelected} />
             </div>
           ): activeSection === 5 && [1].includes(Number(rol)) ? (
-            <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+            <div className="grid min-w-0 grid-cols-1 gap-4 2xl:grid-cols-2">
               {/* <QuantityItemsStatics typeItem="inventario/celulares" idHeadquartersSelected={idHeadquartersSelected} /> */}
               <AgeStatics typeItem="phones/inventory" idHeadquartersSelected={idHeadquartersSelected}  />
               <ExpiringSoonStatics typeItem="phones/inventory" idHeadquartersSelected={idHeadquartersSelected} />
